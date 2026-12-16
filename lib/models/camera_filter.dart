@@ -32,6 +32,8 @@ class CameraFilter {
     required this.source,
     required this.previewColors,
     required this.iconName,
+    this.iconUrl,
+    this.localIconPath,
     this.engineType = FilterEngineType.colorMatrix,
     this.matrix,
     this.downloadUrl,
@@ -54,6 +56,12 @@ class CameraFilter {
 
   /// Symbolic icon identifier (e.g., `sun`, `moon`, `sparkles`, `film`, `palette`).
   final String iconName;
+
+  /// Optional remote icon URL (resolved from absolute or relative GitHub paths).
+  final String? iconUrl;
+
+  /// Optional locally cached icon image path for offline display.
+  final String? localIconPath;
 
   /// 20-element 4x5 RGBA color matrix applied natively on Android via CameraAwesome.
   final List<double>? matrix;
@@ -105,6 +113,8 @@ class CameraFilter {
     FilterEngineType? engineType,
     List<Color>? previewColors,
     String? iconName,
+    String? iconUrl,
+    String? localIconPath,
     List<double>? matrix,
     String? downloadUrl,
     String? localFilePath,
@@ -122,6 +132,8 @@ class CameraFilter {
       engineType: engineType ?? this.engineType,
       previewColors: previewColors ?? this.previewColors,
       iconName: iconName ?? this.iconName,
+      iconUrl: iconUrl ?? this.iconUrl,
+      localIconPath: localIconPath ?? this.localIconPath,
       matrix: matrix ?? this.matrix,
       downloadUrl: downloadUrl ?? this.downloadUrl,
       localFilePath: localFilePath ?? this.localFilePath,
@@ -134,7 +146,32 @@ class CameraFilter {
     );
   }
 
-  factory CameraFilter.fromCloudJson(Map<String, dynamic> json) {
+  /// Resolves a relative path (such as `filters/sunset.json` or `icons/sunset.png`)
+  /// against [baseCatalogUrl], leaving absolute `http://` / `https://` URLs unchanged.
+  static String? resolveUrl(String? pathOrUrl, {String? baseCatalogUrl}) {
+    if (pathOrUrl == null) return null;
+    final trimmed = pathOrUrl.trim();
+    if (trimmed.isEmpty) return null;
+
+    final parsed = Uri.tryParse(trimmed);
+    if (parsed != null && parsed.hasScheme) {
+      return trimmed;
+    }
+
+    if (baseCatalogUrl == null || baseCatalogUrl.trim().isEmpty) {
+      return trimmed;
+    }
+    final baseUri = Uri.tryParse(baseCatalogUrl.trim());
+    if (baseUri == null || !baseUri.hasScheme) {
+      return trimmed;
+    }
+    return baseUri.resolve(trimmed).toString();
+  }
+
+  factory CameraFilter.fromCloudJson(
+    Map<String, dynamic> json, {
+    String? baseCatalogUrl,
+  }) {
     final rawColors = (json['previewColors'] as List<dynamic>? ?? const [])
         .map((c) => _parseHexColor(c.toString()))
         .toList();
@@ -148,6 +185,10 @@ class CameraFilter {
         ? FilterEngineType.arLens
         : FilterEngineType.colorMatrix;
 
+    final rawDownloadUrl =
+        (json['downloadUrl'] ?? json['file'] ?? json['path']) as String?;
+    final rawIconUrl = json['iconUrl'] as String?;
+
     return CameraFilter(
       id: json['id'] as String,
       name: json['name'] as String,
@@ -157,7 +198,8 @@ class CameraFilter {
           ? rawColors
           : const [Color(0xFF6C63FF), Color(0xFF00D2FF)],
       iconName: (json['icon'] as String?) ?? 'sparkles',
-      downloadUrl: json['downloadUrl'] as String?,
+      iconUrl: resolveUrl(rawIconUrl, baseCatalogUrl: baseCatalogUrl),
+      downloadUrl: resolveUrl(rawDownloadUrl, baseCatalogUrl: baseCatalogUrl),
       lensId: json['lensId'] as String?,
       lensGroupId: json['lensGroupId'] as String?,
       sizeKb: (json['sizeKb'] as num?)?.toInt(),

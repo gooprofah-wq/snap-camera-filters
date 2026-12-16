@@ -187,7 +187,15 @@ class FilterService extends FilterEngine {
     final List<CameraFilter> cloudFilters = [];
     for (final entry in items) {
       if (entry is! Map<String, dynamic>) continue;
-      var parsed = CameraFilter.fromCloudJson(entry);
+      var parsed = CameraFilter.fromCloudJson(
+        entry,
+        baseCatalogUrl: _catalogUrl,
+      );
+
+      final cachedIcon = _iconCacheFileFor(parsed.id);
+      if (await cachedIcon.exists()) {
+        parsed = parsed.copyWith(localIconPath: cachedIcon.path);
+      }
 
       final cachedFile = _cacheFileFor(parsed.id);
       if (await cachedFile.exists()) {
@@ -312,9 +320,23 @@ class FilterService extends FilterEngine {
       final refreshedIndex = _filters.indexWhere((f) => f.id == filter.id);
       if (refreshedIndex == -1) return null;
 
+      // Also cache the filter's remote icon image locally if provided so it works offline.
+      String? localIconPath = _filters[refreshedIndex].localIconPath;
+      final remoteIconUrl = _filters[refreshedIndex].iconUrl;
+      if (remoteIconUrl != null && remoteIconUrl.isNotEmpty) {
+        try {
+          final iconFile = _iconCacheFileFor(filter.id);
+          await _dio.download(remoteIconUrl, iconFile.path);
+          localIconPath = iconFile.path;
+        } catch (_) {
+          // Non-fatal: carousel falls back to vector icon & gradient swatch.
+        }
+      }
+
       final readyFilter = _filters[refreshedIndex].copyWith(
         matrix: resolvedMatrix,
         localFilePath: cacheFile.path,
+        localIconPath: localIconPath,
         downloadStatus: FilterDownloadStatus.ready,
         downloadProgress: 1.0,
       );
@@ -372,6 +394,13 @@ class FilterService extends FilterEngine {
     );
   }
 
+  File _iconCacheFileFor(String filterId) {
+    final safeName = filterId.replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '_');
+    return File(
+      '${_cacheDir!.path}${Platform.pathSeparator}${safeName}_icon.img',
+    );
+  }
+
   Future<void> _persistDownloadedIds() async {
     await _prefs?.setStringList(
       AppConstants.prefDownloadedFiltersKey,
@@ -415,6 +444,7 @@ class FilterService extends FilterEngine {
           engineType: f.engineType,
           previewColors: f.previewColors,
           iconName: f.iconName,
+          iconUrl: f.iconUrl,
           downloadUrl: f.downloadUrl,
           lensId: f.lensId,
           lensGroupId: f.lensGroupId,

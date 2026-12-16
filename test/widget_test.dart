@@ -31,4 +31,28 @@ void main() {
     expect(filter.downloadStatus, FilterDownloadStatus.notDownloaded);
     expect(filter.fallbackMatrix?.length, 20);
   });
+
+  test('relative filter and icon paths resolve against GitHub Raw catalog URL', () {
+    const catalogUrl =
+        'https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/filters.json';
+
+    final filter = CameraFilter.fromCloudJson(
+      {
+        'id': 'cloud_custom',
+        'name': 'فلتر مخصص',
+        'downloadUrl': 'filters/cloud_custom.json',
+        'iconUrl': 'icons/cloud_custom.png',
+      },
+      baseCatalogUrl: catalogUrl,
+    );
+
+    expect(
+      filter.downloadUrl,
+      'https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/filters/cloud_custom.json',
+    );
+    expect(
+      filter.iconUrl,
+      'https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/icons/cloud_custom.png',
+    );
+  });
 }

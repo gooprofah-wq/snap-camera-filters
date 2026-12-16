@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../core/app_theme.dart';
@@ -95,7 +97,7 @@ class _FilterChipItem extends StatelessWidget {
                 clipBehavior: Clip.none,
                 alignment: Alignment.center,
                 children: [
-                  // Gradient swatch circle
+                  // Gradient swatch circle (or cached/remote icon image when provided)
                   Container(
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
@@ -105,28 +107,54 @@ class _FilterChipItem extends StatelessWidget {
                         colors: filter.previewColors,
                       ),
                     ),
-                    child: Center(
-                      child: isDownloading
-                          ? SizedBox(
-                              width: 26,
-                              height: 26,
-                              child: CircularProgressIndicator(
-                                value: filter.downloadProgress > 0.05
-                                    ? filter.downloadProgress
-                                    : null,
-                                strokeWidth: 2.6,
-                                color: Colors.white,
-                                backgroundColor: Colors.black38,
-                              ),
+                    child: ClipOval(
+                      child: Stack(
+                        fit: StackFit.expand,
+                        alignment: Alignment.center,
+                        children: [
+                          if (filter.localIconPath != null)
+                            Image.file(
+                              File(filter.localIconPath!),
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, _, _) => const SizedBox.shrink(),
                             )
-                          : Icon(
-                              _resolveIcon(filter.iconName),
-                              color: Colors.white,
-                              size: isSelected ? 24 : 21,
-                              shadows: const [
-                                Shadow(color: Colors.black45, blurRadius: 6),
-                              ],
+                          else if (filter.iconUrl != null)
+                            Image.network(
+                              filter.iconUrl!,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, _, _) => const SizedBox.shrink(),
                             ),
+                          Center(
+                            child: isDownloading
+                                ? SizedBox(
+                                    width: 26,
+                                    height: 26,
+                                    child: CircularProgressIndicator(
+                                      value: filter.downloadProgress > 0.05
+                                          ? filter.downloadProgress
+                                          : null,
+                                      strokeWidth: 2.6,
+                                      color: Colors.white,
+                                      backgroundColor: Colors.black38,
+                                    ),
+                                  )
+                                : (filter.localIconPath == null &&
+                                        filter.iconUrl == null)
+                                    ? Icon(
+                                        _resolveIcon(filter.iconName),
+                                        color: Colors.white,
+                                        size: isSelected ? 24 : 21,
+                                        shadows: const [
+                                          Shadow(
+                                            color: Colors.black45,
+                                            blurRadius: 6,
+                                          ),
+                                        ],
+                                      )
+                                    : const SizedBox.shrink(),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
 
