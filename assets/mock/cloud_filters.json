@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-17T00:00:00Z",
+  "filters": [
+    {
+      "id": "cloud_sunset_dream",
+      "name": "غروب حالم",
+      "engineType": "colorMatrix",
+      "icon": "sunset",
+      "sizeKb": 12,
+      "previewColors": ["#FF5F6D", "#FFC371"],
+      "downloadUrl": "https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/filters/cloud_sunset_dream.json",
+      "matrix": [
+        1.18, 0.08, 0.02, 0.0, 14.0,
+        0.04, 0.98, 0.02, 0.0, 6.0,
+        0.02, 0.04, 0.90, 0.0, 10.0,
+        0.00, 0.00, 0.00, 1.0, 0.0
+      ]
+    },
+    {
+      "id": "cloud_arctic_ice",
+      "name": "نسيم ثلجي",
+      "engineType": "colorMatrix",
+      "icon": "snowflake",
+      "sizeKb": 10,
+      "previewColors": ["#74EBD5", "#9FACE6"],
+      "downloadUrl": "https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/filters/cloud_arctic_ice.json",
+      "matrix": [
+        0.92, 0.02, 0.08, 0.0, 4.0,
+        0.02, 1.04, 0.06, 0.0, 8.0,
+        0.06, 0.08, 1.18, 0.0, 16.0,
+        0.00, 0.00, 0.00, 1.0, 0.0
+      ]
+    },
+    {
+      "id": "cloud_vintage_film",
+      "name": "فيلم قديم",
+      "engineType": "colorMatrix",
+      "icon": "film",
+      "sizeKb": 14,
+      "previewColors": ["#D4A373", "#6B4F4F"],
+      "downloadUrl": "https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/filters/cloud_vintage_film.json",
+      "matrix": [
+        0.95, 0.28, 0.08, 0.0, 10.0,
+        0.16, 0.86, 0.08, 0.0, 6.0,
+        0.08, 0.16, 0.68, 0.0, 2.0,
+        0.00, 0.00, 0.00, 1.0, 0.0
+      ]
+    },
+    {
+      "id": "cloud_neon_cyber",
+      "name": "نيون ليلي",
+      "engineType": "colorMatrix",
+      "icon": "bolt",
+      "sizeKb": 15,
+      "previewColors": ["#F953C6", "#00D2FF"],
+      "downloadUrl": "https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/filters/cloud_neon_cyber.json",
+      "matrix": [
+        1.22, -0.05, 0.14, 0.0, 6.0,
+        -0.06, 1.02, 0.10, 0.0, -4.0,
+        0.12, 0.08, 1.28, 0.0, 12.0,
+        0.00, 0.00, 0.00, 1.0, 0.0
+      ]
+    },
+    {
+      "id": "cloud_rose_velvet",
+      "name": "مخمل وردي",
+      "engineType": "colorMatrix",
+      "icon": "flower",
+      "sizeKb": 11,
+      "previewColors": ["#FF9A9E", "#FECFEF"],
+      "downloadUrl": "https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/filters/cloud_rose_velvet.json",
+      "matrix": [
+        1.14, 0.06, 0.04, 0.0, 14.0,
+        0.02, 1.02, 0.04, 0.0, 8.0,
+        0.06, 0.04, 1.06, 0.0, 12.0,
+        0.00, 0.00, 0.00, 1.0, 0.0
+      ]
+    },
+    {
+      "id": "cloud_emerald_lush",
+      "name": "أخضر طبيعي",
+      "engineType": "colorMatrix",
+      "icon": "leaf",
+      "sizeKb": 13,
+      "previewColors": ["#11998E", "#38EF7D"],
+      "downloadUrl": "https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/filters/cloud_emerald_lush.json",
+      "matrix": [
+        0.94, 0.04, 0.00, 0.0, -4.0,
+        0.02, 1.18, 0.04, 0.0, 8.0,
+        0.00, 0.06, 0.96, 0.0, 2.0,
+        0.00, 0.00, 0.00, 1.0, 0.0
+      ]
+    }
+  ]
+}
