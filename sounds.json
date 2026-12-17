@@ -1,6 +1,7 @@
 {
-  "version": 2,
-  "updatedAt": "2026-12-17T15:35:00Z",
+  "version": 3,
+  "updatedAt": "2026-12-17T15:38:00Z",
+  "totalCount": 100,
   "sounds": [
     {
       "id": "beat_01_energy_pulse",
@@ -451,6 +452,506 @@
       "durationSeconds": 9,
       "sizeKb": 141,
       "url": "https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/sounds/orient_10_desert_moon.mp3"
+    },
+    {
+      "id": "trend_dz_140869465",
+      "title": "Skin",
+      "artist": "Rag'n'Bone Man",
+      "category": "ترند عالمي",
+      "durationSeconds": 30,
+      "deezerTrackId": 140869465,
+      "coverUrl": "https://cdn-images.dzcdn.net/images/cover/44037061fb79c73d1039c400662434a5/250x250-000000-80-0-0.jpg",
+      "url": "https://cdnt-preview.dzcdn.net/api/1/1/f/2/5/0/f25f03c79e74c8206716a26ceef9fcd5.mp3?hdnea=exp=1797511967~acl=/api/1/1/f/2/5/0/f25f03c79e74c8206716a26ceef9fcd5.mp3*~data=user_id=0,application_id=42~hmac=4e6b3c5d7ad11fb2d4772c3d7c1c7bff4e87984643a4a651b2b4933d92521a64"
+    },
+    {
+      "id": "trend_dz_4183251702",
+      "title": "HEY",
+      "artist": "TM Bax",
+      "category": "ترند عالمي",
+      "durationSeconds": 30,
+      "deezerTrackId": 4183251702,
+      "coverUrl": "https://cdn-images.dzcdn.net/images/cover/8364428e000f8d866a75a30be66d0ba9/250x250-000000-80-0-0.jpg",
+      "url": "https://cdnt-preview.dzcdn.net/api/1/1/e/e/a/0/eeab29955469ee26e1a512fdacc9280d.mp3?hdnea=exp=1797511967~acl=/api/1/1/e/e/a/0/eeab29955469ee26e1a512fdacc9280d.mp3*~data=user_id=0,application_id=42~hmac=2475ee86e14a7f63fd6ec9e83089b8737c5991abdc181460d596b5d0e68e9a43"
+    },
+    {
+      "id": "trend_dz_3337785161",
+      "title": "孤独サイコ (Psycho Mode) (feat. Hatsune Miku)",
+      "artist": "TAK",
+      "category": "ترند عالمي",
+      "durationSeconds": 30,
+      "deezerTrackId": 3337785161,
+      "coverUrl": "https://cdn-images.dzcdn.net/images/cover/7e561061efe6802f5c4ff5501be822ae/250x250-000000-80-0-0.jpg",
+      "url": "https://cdnt-preview.dzcdn.net/api/1/1/b/7/e/0/b7ed0ebe26b21103b7f0bc8e49bfd224.mp3?hdnea=exp=1797511967~acl=/api/1/1/b/7/e/0/b7ed0ebe26b21103b7f0bc8e49bfd224.mp3*~data=user_id=0,application_id=42~hmac=5fcd7df71763ebad9caaddef48bea52cc5021a87ec66564596682f647de6816f"
+    },
+    {
+      "id": "trend_dz_4155125212",
+      "title": "ニャニャニャチュニャ (feat. Kotoha)",
+      "artist": "TAK",
+      "category": "ترند عالمي",
+      "durationSeconds": 30,
+      "deezerTrackId": 4155125212,
+      "coverUrl": "https://cdn-images.dzcdn.net/images/cover/d9810129d9f4556f786427a2ff6b1497/250x250-000000-80-0-0.jpg",
+      "url": "https://cdnt-preview.dzcdn.net/api/1/1/b/b/3/0/bb3df6a988ba1ca3eb2d10a59d263fcb.mp3?hdnea=exp=1797511967~acl=/api/1/1/b/b/3/0/bb3df6a988ba1ca3eb2d10a59d263fcb.mp3*~data=user_id=0,application_id=42~hmac=ec276612f3b956614981ce37c7468f23a9dd05f15ca793900cd645bf50806cfe"
+    },
+    {
+      "id": "trend_dz_1819714257",
+      "title": "BUG",
+      "artist": "Kairiki Bear",
+      "category": "ترند عالمي",
+      "durationSeconds": 30,
+      "deezerTrackId": 1819714257,
+      "coverUrl": "https://cdn-images.dzcdn.net/images/cover/c9c53d60b1cb2eb827cd2a3609e656d1/250x250-000000-80-0-0.jpg",
+      "url": "https://cdnt-preview.dzcdn.net/api/1/1/5/a/c/0/5acdb7fdf388917a48049055617a56bd.mp3?hdnea=exp=1797511967~acl=/api/1/1/5/a/c/0/5acdb7fdf388917a48049055617a56bd.mp3*~data=user_id=0,application_id=42~hmac=fd0ecb94bb6adb5204111b7a0f44f8e9073402196426cd8aad80163b19baf8c5"
+    },
+    {
+      "id": "trend_dz_124604316",
+      "title": "Final Song",
+      "artist": "MØ",
+      "category": "ترند عالمي",
+      "durationSeconds": 30,
+      "deezerTrackId": 124604316,
+      "coverUrl": "https://cdn-images.dzcdn.net/images/cover/fd198aa0a511e33d42c787a364434962/250x250-000000-80-0-0.jpg",
+      "url": "https://cdnt-preview.dzcdn.net/api/1/1/6/a/6/0/6a6d9c8d17b80d11ac7c8ed70613564e.mp3?hdnea=exp=1797511967~acl=/api/1/1/6/a/6/0/6a6d9c8d17b80d11ac7c8ed70613564e.mp3*~data=user_id=0,application_id=42~hmac=4f275fcfac8df3006b11c1f7cabc038cd39f9338974d4a86f6aa56cf05a7eb39"
+    },
+    {
+      "id": "trend_dz_4366332651",
+      "title": "Balayim",
+      "artist": "Mehyad",
+      "category": "ترند عالمي",
+      "durationSeconds": 30,
+      "deezerTrackId": 4366332651,
+      "coverUrl": "https://cdn-images.dzcdn.net/images/cover/23f9b35d0fca3d70d9f6bcb356052a52/250x250-000000-80-0-0.jpg",
+      "url": "https://cdnt-preview.dzcdn.net/api/1/1/3/a/6/0/3a6ade2f2b32cf12a92e5fa9954f96fb.mp3?hdnea=exp=1797511967~acl=/api/1/1/3/a/6/0/3a6ade2f2b32cf12a92e5fa9954f96fb.mp3*~data=user_id=0,application_id=42~hmac=81e98164e0a3aeb8343901b04a5080c348649ed551638a42339aace5878dd400"
+    },
+    {
+      "id": "trend_dz_119302924",
+      "title": "Don't Let Me Down",
+      "artist": "The Chainsmokers",
+      "category": "ترند عالمي",
+      "durationSeconds": 30,
+      "deezerTrackId": 119302924,
+      "coverUrl": "https://cdn-images.dzcdn.net/images/cover/900c088fb241de8000b5ed849eba8536/250x250-000000-80-0-0.jpg",
+      "url": "https://cdnt-preview.dzcdn.net/api/1/1/1/7/a/0/17a2091d2386ccc3e613b3984180b153.mp3?hdnea=exp=1797511967~acl=/api/1/1/1/7/a/0/17a2091d2386ccc3e613b3984180b153.mp3*~data=user_id=0,application_id=42~hmac=e7d7732eef3d68c85e078be07f875ed7c23eb2f0203bf3a494078b9c8e233055"
+    },
+    {
+      "id": "trend_dz_4394325971",
+      "title": "Des Larmes",
+      "artist": "Dj Zapaz",
+      "category": "ترند عالمي",
+      "durationSeconds": 30,
+      "deezerTrackId": 4394325971,
+      "coverUrl": "https://cdn-images.dzcdn.net/images/cover/be892bf8ac1d93822432f65042de4fcf/250x250-000000-80-0-0.jpg",
+      "url": "https://cdnt-preview.dzcdn.net/api/1/1/c/3/b/0/c3b5e69a3037b7ca9b3b93fa3631403b.mp3?hdnea=exp=1797511967~acl=/api/1/1/c/3/b/0/c3b5e69a3037b7ca9b3b93fa3631403b.mp3*~data=user_id=0,application_id=42~hmac=38f309dc7dce77e874ebd1eb12b8874939f7cfa3d485e105ce24c469aa715d18"
+    },
+    {
+      "id": "trend_dz_4239986102",
+      "title": "Shh!",
+      "artist": "tiem",
+      "category": "ترند عالمي",
+      "durationSeconds": 30,
+      "deezerTrackId": 4239986102,
+      "coverUrl": "https://cdn-images.dzcdn.net/images/cover/507e64735644d58e0308387f0276848f/250x250-000000-80-0-0.jpg",
+      "url": "https://cdnt-preview.dzcdn.net/api/1/1/5/8/b/0/58b552f40b7ae7d052687f6908960d80.mp3?hdnea=exp=1797511967~acl=/api/1/1/5/8/b/0/58b552f40b7ae7d052687f6908960d80.mp3*~data=user_id=0,application_id=42~hmac=43d6a61125ae4d020df082758044dc31f9d918bc7c390db14c78aeea06a4cc6b"
+    },
+    {
+      "id": "trend_dz_1596890022",
+      "title": "snowfall",
+      "artist": "Øneheart",
+      "category": "ترند عالمي",
+      "durationSeconds": 30,
+      "deezerTrackId": 1596890022,
+      "coverUrl": "https://cdn-images.dzcdn.net/images/cover/0966e09b5549ae157e0de421fb6850d0/250x250-000000-80-0-0.jpg",
+      "url": "https://cdnt-preview.dzcdn.net/api/1/1/8/f/2/0/8f29fd8d2c0453630a56724029119197.mp3?hdnea=exp=1797511967~acl=/api/1/1/8/f/2/0/8f29fd8d2c0453630a56724029119197.mp3*~data=user_id=0,application_id=42~hmac=4b6d078e973397b5893630b4868714b8500fd1bf1564ec0c503e980c7ecbcb53"
+    },
+    {
+      "id": "trend_dz_101930611",
+      "title": "Spring / Sun / Winter / Dread",
+      "artist": "Everything Everything",
+      "category": "ترند عالمي",
+      "durationSeconds": 30,
+      "deezerTrackId": 101930611,
+      "coverUrl": "https://cdn-images.dzcdn.net/images/cover/c4948a8a70d0077722793acfd77ef73d/250x250-000000-80-0-0.jpg",
+      "url": "https://cdnt-preview.dzcdn.net/api/1/1/6/2/3/0/623a9169f587448fe2d64d57554ddc46.mp3?hdnea=exp=1797511967~acl=/api/1/1/6/2/3/0/623a9169f587448fe2d64d57554ddc46.mp3*~data=user_id=0,application_id=42~hmac=081b825b616a044108bd9a1e4cdf060a8484cbaf1e4cf3d13b3e59aa7afca28a"
+    },
+    {
+      "id": "trend_dz_1182553682",
+      "title": "On My Own",
+      "artist": "Ashes Remain",
+      "category": "ترند عالمي",
+      "durationSeconds": 30,
+      "deezerTrackId": 1182553682,
+      "coverUrl": "https://cdn-images.dzcdn.net/images/cover/504f7115f5d1f8d6b174c2b0e637efa6/250x250-000000-80-0-0.jpg",
+      "url": "https://cdnt-preview.dzcdn.net/api/1/1/7/5/3/0/7532324fb0fd95d548c9f4a2bf908515.mp3?hdnea=exp=1797511967~acl=/api/1/1/7/5/3/0/7532324fb0fd95d548c9f4a2bf908515.mp3*~data=user_id=0,application_id=42~hmac=1a3ec2f0a214e0931ac708499ddfe47fd59b5cfbec6c362e3121f4758ff15f26"
+    },
+    {
+      "id": "trend_dz_4422527701",
+      "title": "BAD TIMES",
+      "artist": "Imael Angel",
+      "category": "ترند عالمي",
+      "durationSeconds": 30,
+      "deezerTrackId": 4422527701,
+      "coverUrl": "https://cdn-images.dzcdn.net/images/cover/07169d5143b7690fabdfa944790d4641/250x250-000000-80-0-0.jpg",
+      "url": "https://cdnt-preview.dzcdn.net/api/1/1/1/3/f/0/13ffec9ef122ef8b0469ecf362b6a41b.mp3?hdnea=exp=1797511967~acl=/api/1/1/1/3/f/0/13ffec9ef122ef8b0469ecf362b6a41b.mp3*~data=user_id=0,application_id=42~hmac=a9be04a717272f67ae7908ade2b3f5269aeede878cc657c6a61131a218a620f7"
+    },
+    {
+      "id": "trend_dz_4046076601",
+      "title": "Sebebi Yar",
+      "artist": "BLOK3",
+      "category": "ترند عالمي",
+      "durationSeconds": 30,
+      "deezerTrackId": 4046076601,
+      "coverUrl": "https://cdn-images.dzcdn.net/images/cover/379a6348bf4d09c6d21a8cbca6a10444/250x250-000000-80-0-0.jpg",
+      "url": "https://cdnt-preview.dzcdn.net/api/1/1/6/d/e/0/6de8500de02bde2f16a74d2065b9221b.mp3?hdnea=exp=1797511967~acl=/api/1/1/6/d/e/0/6de8500de02bde2f16a74d2065b9221b.mp3*~data=user_id=0,application_id=42~hmac=aafebec790d3bf6bb35bf6c849418cd62ba61c80e4669a7621632ea8be05a928"
+    },
+    {
+      "id": "trend_dz_75768941",
+      "title": "Summer",
+      "artist": "Calvin Harris",
+      "category": "ترند عالمي",
+      "durationSeconds": 30,
+      "deezerTrackId": 75768941,
+      "coverUrl": "https://cdn-images.dzcdn.net/images/cover/49c00a535b05845ebf345a234f3a7bd4/250x250-000000-80-0-0.jpg",
+      "url": "https://cdnt-preview.dzcdn.net/api/1/1/1/d/7/0/1d701d72cee643532c8fac819829c641.mp3?hdnea=exp=1797511967~acl=/api/1/1/1/d/7/0/1d701d72cee643532c8fac819829c641.mp3*~data=user_id=0,application_id=42~hmac=8e40bc957b4753725ef8acf9ef416bf3fa43381959e5e785b390658d91000b28"
+    },
+    {
+      "id": "trend_dz_614756502",
+      "title": "Giant",
+      "artist": "Calvin Harris",
+      "category": "ترند عالمي",
+      "durationSeconds": 30,
+      "deezerTrackId": 614756502,
+      "coverUrl": "https://cdn-images.dzcdn.net/images/cover/faa77ed242019d1c534e87da6bf153b0/250x250-000000-80-0-0.jpg",
+      "url": "https://cdnt-preview.dzcdn.net/api/1/1/d/b/f/0/dbfbde29b0b6fcad262558410fcd2985.mp3?hdnea=exp=1797511967~acl=/api/1/1/d/b/f/0/dbfbde29b0b6fcad262558410fcd2985.mp3*~data=user_id=0,application_id=42~hmac=5a051db0d511e385b2ee05aaf58002cd554d9baa869832efeab45c75af803b4a"
+    },
+    {
+      "id": "trend_dz_2878175752",
+      "title": "Volt Tackle",
+      "artist": "DECO*27",
+      "category": "ترند عالمي",
+      "durationSeconds": 30,
+      "deezerTrackId": 2878175752,
+      "coverUrl": "https://cdn-images.dzcdn.net/images/cover/a5d9e89d5d65b77d6d647c74da17eae7/250x250-000000-80-0-0.jpg",
+      "url": "https://cdnt-preview.dzcdn.net/api/1/1/2/9/1/0/291d641fecb815608e47afee188c2a85.mp3?hdnea=exp=1797511967~acl=/api/1/1/2/9/1/0/291d641fecb815608e47afee188c2a85.mp3*~data=user_id=0,application_id=42~hmac=b5bdddfa0a47e7817d7d61d6b8e28cb85136811dd7102e8c08c1250ea176c1c7"
+    },
+    {
+      "id": "trend_dz_530231361",
+      "title": "Darkside",
+      "artist": "Alan Walker",
+      "category": "ترند عالمي",
+      "durationSeconds": 30,
+      "deezerTrackId": 530231361,
+      "coverUrl": "https://cdn-images.dzcdn.net/images/cover/6b9fa41f51607a9f43211a2ee5f55be7/250x250-000000-80-0-0.jpg",
+      "url": "https://cdnt-preview.dzcdn.net/api/1/1/1/b/8/0/1b8dfe38c70d6cd6758a8699f0694e7b.mp3?hdnea=exp=1797511967~acl=/api/1/1/1/b/8/0/1b8dfe38c70d6cd6758a8699f0694e7b.mp3*~data=user_id=0,application_id=42~hmac=27f993936e7c5fa4848ac7cd7b0c83469ccf08b65865333efd2d7f83688304c8"
+    },
+    {
+      "id": "trend_dz_90726629",
+      "title": "Firestone",
+      "artist": "Kygo",
+      "category": "ترند عالمي",
+      "durationSeconds": 30,
+      "deezerTrackId": 90726629,
+      "coverUrl": "https://cdn-images.dzcdn.net/images/cover/28a8beab24b92bcbbd1e80df83c4bd24/250x250-000000-80-0-0.jpg",
+      "url": "https://cdnt-preview.dzcdn.net/api/1/1/1/3/5/0/135503829a79bb3d2870c940ba13c9b0.mp3?hdnea=exp=1797511967~acl=/api/1/1/1/3/5/0/135503829a79bb3d2870c940ba13c9b0.mp3*~data=user_id=0,application_id=42~hmac=97a9d750bcd2aeade37a9ff61a1fffb782fbbade375250414e61b5095cd5d0f2"
+    },
+    {
+      "id": "trend_dz_5930660",
+      "title": "Main Tenu (Unplugged)",
+      "artist": "Jawad Ahmad",
+      "category": "ترند عالمي",
+      "durationSeconds": 30,
+      "deezerTrackId": 5930660,
+      "coverUrl": "https://cdn-images.dzcdn.net/images/cover/5036d64f7b4b7a2bf3dce9b6ae37e253/250x250-000000-80-0-0.jpg",
+      "url": "https://cdnt-preview.dzcdn.net/api/1/1/8/e/1/0/8e17f431ef6133ae8b8569638cafc643.mp3?hdnea=exp=1797511967~acl=/api/1/1/8/e/1/0/8e17f431ef6133ae8b8569638cafc643.mp3*~data=user_id=0,application_id=42~hmac=717fb85f8195f0e956963d449c7d88a05b87718fc982ad10d57152405913f89a"
+    },
+    {
+      "id": "trend_dz_407015992",
+      "title": "The Flower Song",
+      "artist": "Tom Keifer",
+      "category": "ترند عالمي",
+      "durationSeconds": 30,
+      "deezerTrackId": 407015992,
+      "coverUrl": "https://cdn-images.dzcdn.net/images/cover/824b3896a5990c8efe80c9218aa5b1e9/250x250-000000-80-0-0.jpg",
+      "url": "https://cdnt-preview.dzcdn.net/api/1/1/0/7/8/0/0785594eba47a5e9b88f5677e272c3d8.mp3?hdnea=exp=1797511967~acl=/api/1/1/0/7/8/0/0785594eba47a5e9b88f5677e272c3d8.mp3*~data=user_id=0,application_id=42~hmac=2933a105f549d7fe6ce0afbb2056a2026a2b8466f3a30303719a4e0670467a76"
+    },
+    {
+      "id": "trend_dz_4077573",
+      "title": "Born to Be Alive",
+      "artist": "Patrick Hernandez",
+      "category": "ترند عالمي",
+      "durationSeconds": 30,
+      "deezerTrackId": 4077573,
+      "coverUrl": "https://cdn-images.dzcdn.net/images/cover/d91935d8fd0fddaeb39d460dc31fe651/250x250-000000-80-0-0.jpg",
+      "url": "https://cdnt-preview.dzcdn.net/api/1/1/7/e/7/0/7e792b5e2b606282d58f403c34ad0a22.mp3?hdnea=exp=1797511967~acl=/api/1/1/7/e/7/0/7e792b5e2b606282d58f403c34ad0a22.mp3*~data=user_id=0,application_id=42~hmac=7ab8f90a6a8f4f88f12fa2575f4d428a6bcb7770184bd0398402651ec6f83fea"
+    },
+    {
+      "id": "trend_dz_3579685431",
+      "title": "The Fate of Ophelia",
+      "artist": "Taylor Swift",
+      "category": "ترند عالمي",
+      "durationSeconds": 30,
+      "deezerTrackId": 3579685431,
+      "coverUrl": "https://cdn-images.dzcdn.net/images/cover/d0bed55a0efb3c5c3ddb3dacda67d9b3/250x250-000000-80-0-0.jpg",
+      "url": "https://cdnt-preview.dzcdn.net/api/1/1/0/4/9/0/049e295c37bff556879080a0ec19adb3.mp3?hdnea=exp=1797511967~acl=/api/1/1/0/4/9/0/049e295c37bff556879080a0ec19adb3.mp3*~data=user_id=0,application_id=42~hmac=33066fe150a3c220eb1f842cfc60a3e86b9b8a9d0eb65ead12cfae3b6171b09d"
+    },
+    {
+      "id": "trend_dz_141609601",
+      "title": "Corrine",
+      "artist": "Black Honey",
+      "category": "ترند عالمي",
+      "durationSeconds": 30,
+      "deezerTrackId": 141609601,
+      "coverUrl": "https://cdn-images.dzcdn.net/images/cover/3933fc2d9c85e76e3764f8ee04bb469d/250x250-000000-80-0-0.jpg",
+      "url": "https://cdnt-preview.dzcdn.net/api/1/1/0/b/9/0/0b993ee7944ad98f906d89352f6cae25.mp3?hdnea=exp=1797511967~acl=/api/1/1/0/b/9/0/0b993ee7944ad98f906d89352f6cae25.mp3*~data=user_id=0,application_id=42~hmac=4e5a55d5b6da95230c33e9ebc48d3b855dca0c1679d35e0ebdd18dd0d3015f26"
+    },
+    {
+      "id": "trend_dz_81102880",
+      "title": "El Alem Allah",
+      "artist": "Amr Diab",
+      "category": "ترند عربي",
+      "durationSeconds": 30,
+      "deezerTrackId": 81102880,
+      "coverUrl": "https://cdn-images.dzcdn.net/images/cover/123994eb2834a27c0832210a7cce6e16/250x250-000000-80-0-0.jpg",
+      "url": "https://cdnt-preview.dzcdn.net/api/1/1/a/f/b/0/afb11b51c8510d7a4037c6aac82d181e.mp3?hdnea=exp=1797511967~acl=/api/1/1/a/f/b/0/afb11b51c8510d7a4037c6aac82d181e.mp3*~data=user_id=0,application_id=42~hmac=a65cb972646eb9201ac9e5b6a40c0bf702b34db3d101ec6f1fa1209be33c8f19"
+    },
+    {
+      "id": "trend_dz_81102882",
+      "title": "Tamally Maak",
+      "artist": "Amr Diab",
+      "category": "ترند عربي",
+      "durationSeconds": 30,
+      "deezerTrackId": 81102882,
+      "coverUrl": "https://cdn-images.dzcdn.net/images/cover/123994eb2834a27c0832210a7cce6e16/250x250-000000-80-0-0.jpg",
+      "url": "https://cdnt-preview.dzcdn.net/api/1/1/d/7/4/0/d74d9c75f962996dc4b55cedaa5ce90b.mp3?hdnea=exp=1797511967~acl=/api/1/1/d/7/4/0/d74d9c75f962996dc4b55cedaa5ce90b.mp3*~data=user_id=0,application_id=42~hmac=5153a7e5c64dd6e3a81fd0e5b67a0ab35dca70e8aa5e30019f0589e7b077a412"
+    },
+    {
+      "id": "trend_dz_80714152",
+      "title": "Nour El Ein",
+      "artist": "Amr Diab",
+      "category": "ترند عربي",
+      "durationSeconds": 30,
+      "deezerTrackId": 80714152,
+      "coverUrl": "https://cdn-images.dzcdn.net/images/cover/d7deaab6f6802b8d00d2cea6f64319f7/250x250-000000-80-0-0.jpg",
+      "url": "https://cdnt-preview.dzcdn.net/api/1/1/5/5/d/0/55deafba72cea223a4f961860d4ee3d0.mp3?hdnea=exp=1797511967~acl=/api/1/1/5/5/d/0/55deafba72cea223a4f961860d4ee3d0.mp3*~data=user_id=0,application_id=42~hmac=7fc5747eb591710a9d2332ace6d23ed3d4610012e589b51727921f1949c4e87a"
+    },
+    {
+      "id": "trend_dz_2228169737",
+      "title": "ويلموني",
+      "artist": "Amr Diab",
+      "category": "ترند عربي",
+      "durationSeconds": 30,
+      "deezerTrackId": 2228169737,
+      "coverUrl": "https://cdn-images.dzcdn.net/images/cover/d241a3b96173c935ded298d7b83ee56a/250x250-000000-80-0-0.jpg",
+      "url": "https://cdnt-preview.dzcdn.net/api/1/1/5/1/b/0/51b90c764a485214d7362ffd3f1dbe0e.mp3?hdnea=exp=1797511967~acl=/api/1/1/5/1/b/0/51b90c764a485214d7362ffd3f1dbe0e.mp3*~data=user_id=0,application_id=42~hmac=4c1525afc3d0e9dba1b15baf358b1121d1ccbdb4d1831b79cb3f1f8f478c8415"
+    },
+    {
+      "id": "trend_dz_4473456932",
+      "title": "Qusad Einy (Trap-Soul 2026 Reboot)",
+      "artist": "Dusk & Dunes",
+      "category": "ترند عربي",
+      "durationSeconds": 30,
+      "deezerTrackId": 4473456932,
+      "coverUrl": "https://cdn-images.dzcdn.net/images/cover/5e465d0e3f4fea1cc933f5d810945f1c/250x250-000000-80-0-0.jpg",
+      "url": "https://cdnt-preview.dzcdn.net/api/1/1/d/d/e/0/dde9d31935c1df45f8096d6157ebdf36.mp3?hdnea=exp=1797511967~acl=/api/1/1/d/d/e/0/dde9d31935c1df45f8096d6157ebdf36.mp3*~data=user_id=0,application_id=42~hmac=3b3bd4c8fba453a1dc726f3c926277c9ac26eb80faea0763e05449425e7c22e8"
+    },
+    {
+      "id": "trend_dz_81102804",
+      "title": "Amarain",
+      "artist": "Amr Diab",
+      "category": "ترند عربي",
+      "durationSeconds": 30,
+      "deezerTrackId": 81102804,
+      "coverUrl": "https://cdn-images.dzcdn.net/images/cover/4a4735f3e4c9f9a0fd227745eb686557/250x250-000000-80-0-0.jpg",
+      "url": "https://cdnt-preview.dzcdn.net/api/1/1/b/8/4/0/b840d38d51786d78c9a1d0d1e7004abb.mp3?hdnea=exp=1797511967~acl=/api/1/1/b/8/4/0/b840d38d51786d78c9a1d0d1e7004abb.mp3*~data=user_id=0,application_id=42~hmac=48ac5ecce501354d5fbeebd176eecabf4157e40ecf82a2a0d6b7f3173bda0d3a"
+    },
+    {
+      "id": "trend_dz_93125404",
+      "title": "Andak Hak",
+      "artist": "Amr Diab",
+      "category": "ترند عربي",
+      "durationSeconds": 30,
+      "deezerTrackId": 93125404,
+      "coverUrl": "https://cdn-images.dzcdn.net/images/cover/20192ed63211d1052351f00465d83cd9/250x250-000000-80-0-0.jpg",
+      "url": "https://cdnt-preview.dzcdn.net/api/1/1/1/8/7/0/1878dd50c77d8cdb4699a6c55482ea6b.mp3?hdnea=exp=1797511967~acl=/api/1/1/1/8/7/0/1878dd50c77d8cdb4699a6c55482ea6b.mp3*~data=user_id=0,application_id=42~hmac=e283cf386b897e7e95df4ae41dd805ee84247c43e1d311f13f339099842032f2"
+    },
+    {
+      "id": "trend_dz_81103740",
+      "title": "Tamally Maak",
+      "artist": "Amr Diab",
+      "category": "ترند عربي",
+      "durationSeconds": 30,
+      "deezerTrackId": 81103740,
+      "coverUrl": "https://cdn-images.dzcdn.net/images/cover/f5bc00e3363cccbd33d6357692927771/250x250-000000-80-0-0.jpg",
+      "url": "https://cdnt-preview.dzcdn.net/api/1/1/3/7/9/0/379d00864de4bcab1a1878f77016ec9c.mp3?hdnea=exp=1797511967~acl=/api/1/1/3/7/9/0/379d00864de4bcab1a1878f77016ec9c.mp3*~data=user_id=0,application_id=42~hmac=ec3df9e0d589c45fc4fdf0ae33e59ccadb582094956c8b9bc5c66d5f2b4b6d3e"
+    },
+    {
+      "id": "trend_dz_80714222",
+      "title": "Ana Ayesh",
+      "artist": "Amr Diab",
+      "category": "ترند عربي",
+      "durationSeconds": 30,
+      "deezerTrackId": 80714222,
+      "coverUrl": "https://cdn-images.dzcdn.net/images/cover/8259ad5e5dd08ed512a2f73ba1c9bde4/250x250-000000-80-0-0.jpg",
+      "url": "https://cdnt-preview.dzcdn.net/api/1/1/7/a/b/0/7ab3a03afa645f36ab1f9051383bc8e7.mp3?hdnea=exp=1797511967~acl=/api/1/1/7/a/b/0/7ab3a03afa645f36ab1f9051383bc8e7.mp3*~data=user_id=0,application_id=42~hmac=18a74339107782421c41da96a1b9768ad5dc04b5c944fa076c07c58da9047404"
+    },
+    {
+      "id": "trend_dz_2178341537",
+      "title": "وغلاوتك",
+      "artist": "Amr Diab",
+      "category": "ترند عربي",
+      "durationSeconds": 30,
+      "deezerTrackId": 2178341537,
+      "coverUrl": "https://cdn-images.dzcdn.net/images/cover/479dcc15b8d2efe37f01a0ae481630a0/250x250-000000-80-0-0.jpg",
+      "url": "https://cdnt-preview.dzcdn.net/api/1/1/b/f/8/0/bf87252e2d53f299d3c0eb76a1a608ad.mp3?hdnea=exp=1797511967~acl=/api/1/1/b/f/8/0/bf87252e2d53f299d3c0eb76a1a608ad.mp3*~data=user_id=0,application_id=42~hmac=4b4f52ebac3cbe4cfe520b3fc556c1069cffd5c10d791d62efa7be6960b3a883"
+    },
+    {
+      "id": "trend_dz_468069262",
+      "title": "Ya Tabtab Wa Dallaa",
+      "artist": "Nancy Ajram",
+      "category": "ترند عربي",
+      "durationSeconds": 30,
+      "deezerTrackId": 468069262,
+      "coverUrl": "https://cdn-images.dzcdn.net/images/cover/544c38e8c1ad08cf18a93e7b816c1794/250x250-000000-80-0-0.jpg",
+      "url": "https://cdnt-preview.dzcdn.net/api/1/1/4/6/7/0/467e3f4dc8f8b74fe951a6695bd24651.mp3?hdnea=exp=1797511967~acl=/api/1/1/4/6/7/0/467e3f4dc8f8b74fe951a6695bd24651.mp3*~data=user_id=0,application_id=42~hmac=4ec9874297f2446479ffb2b360b304ede6a9ffe7aadbf9b0b418291b274dcc54"
+    },
+    {
+      "id": "trend_dz_3171734",
+      "title": "Inta Eyh",
+      "artist": "Nancy Ajram",
+      "category": "ترند عربي",
+      "durationSeconds": 30,
+      "deezerTrackId": 3171734,
+      "coverUrl": "https://cdn-images.dzcdn.net/images/cover/cba314c44aa69fda03703c82f192585f/250x250-000000-80-0-0.jpg",
+      "url": "https://cdnt-preview.dzcdn.net/api/1/1/3/3/7/0/337cdb31aab02ad30f0310701644a126.mp3?hdnea=exp=1797511967~acl=/api/1/1/3/3/7/0/337cdb31aab02ad30f0310701644a126.mp3*~data=user_id=0,application_id=42~hmac=444fe38d602a9b65ff4506396e07b4ef6675649698291cde76bd84745a725fe8"
+    },
+    {
+      "id": "trend_dz_3171731",
+      "title": "Ah W Noss",
+      "artist": "Nancy Ajram",
+      "category": "ترند عربي",
+      "durationSeconds": 30,
+      "deezerTrackId": 3171731,
+      "coverUrl": "https://cdn-images.dzcdn.net/images/cover/cba314c44aa69fda03703c82f192585f/250x250-000000-80-0-0.jpg",
+      "url": "https://cdnt-preview.dzcdn.net/api/1/1/5/4/c/0/54c15a0f64de7101b2692ba4cec7a8b1.mp3?hdnea=exp=1797511967~acl=/api/1/1/5/4/c/0/54c15a0f64de7101b2692ba4cec7a8b1.mp3*~data=user_id=0,application_id=42~hmac=f257f20fe2cb9648f295b3b6e048c1fd51ec298a446c4a07669c2d0ce2962dbd"
+    },
+    {
+      "id": "trend_dz_2668852322",
+      "title": "Fark Kebir",
+      "artist": "Tamer Hosny",
+      "category": "ترند عربي",
+      "durationSeconds": 30,
+      "deezerTrackId": 2668852322,
+      "coverUrl": "https://cdn-images.dzcdn.net/images/cover/558bb524ecb0f23b0a3a1e793e733403/250x250-000000-80-0-0.jpg",
+      "url": "https://cdnt-preview.dzcdn.net/api/1/1/c/6/b/0/c6b48c646886cc7ab8d75ab031c79bda.mp3?hdnea=exp=1797511967~acl=/api/1/1/c/6/b/0/c6b48c646886cc7ab8d75ab031c79bda.mp3*~data=user_id=0,application_id=42~hmac=42debb63399f21b6f0b5645bb180d4462e1a7ca9214df39e70cc33862768e79b"
+    },
+    {
+      "id": "trend_dz_76244761",
+      "title": "Ma Tegi Hena",
+      "artist": "Nancy Ajram",
+      "category": "ترند عربي",
+      "durationSeconds": 30,
+      "deezerTrackId": 76244761,
+      "coverUrl": "https://cdn-images.dzcdn.net/images/cover/ca35b41eea5ee2016aae796add57b866/250x250-000000-80-0-0.jpg",
+      "url": "https://cdnt-preview.dzcdn.net/api/1/1/c/4/7/0/c47a6aefab0af9974a2b6111717b13ed.mp3?hdnea=exp=1797511967~acl=/api/1/1/c/4/7/0/c47a6aefab0af9974a2b6111717b13ed.mp3*~data=user_id=0,application_id=42~hmac=22498509b335c6b160970ca444983942267024eb92410e26f3e53cee0b8e6ba7"
+    },
+    {
+      "id": "trend_dz_4347558942",
+      "title": "Bastafizzak",
+      "artist": "Nancy Ajram",
+      "category": "ترند عربي",
+      "durationSeconds": 30,
+      "deezerTrackId": 4347558942,
+      "coverUrl": "https://cdn-images.dzcdn.net/images/cover/5ce932e09e0a59602da5e49c7a378821/250x250-000000-80-0-0.jpg",
+      "url": "https://cdnt-preview.dzcdn.net/api/1/1/a/6/8/0/a689679dc581b715263c3f8e8c837e70.mp3?hdnea=exp=1797511967~acl=/api/1/1/a/6/8/0/a689679dc581b715263c3f8e8c837e70.mp3*~data=user_id=0,application_id=42~hmac=8bb566d5ccd4fb3ed2900280b795ac4054d3f2acfb7a7c4283d13360ea8e9da4"
+    },
+    {
+      "id": "trend_dz_473258892",
+      "title": "Ya Banat",
+      "artist": "Nancy Ajram",
+      "category": "ترند عربي",
+      "durationSeconds": 30,
+      "deezerTrackId": 473258892,
+      "coverUrl": "https://cdn-images.dzcdn.net/images/cover/77ddadf74bfc145a8ce9b37a791fada6/250x250-000000-80-0-0.jpg",
+      "url": "https://cdnt-preview.dzcdn.net/api/1/1/e/f/6/0/ef6e5d74114ff6a69bc30d5dfcae0e94.mp3?hdnea=exp=1797511967~acl=/api/1/1/e/f/6/0/ef6e5d74114ff6a69bc30d5dfcae0e94.mp3*~data=user_id=0,application_id=42~hmac=4b02f6bfd3e576627b8f88e9e758b04a6b138c94f9be62c1f44a989450e6fabc"
+    },
+    {
+      "id": "trend_dz_3171733",
+      "title": "Yay",
+      "artist": "Nancy Ajram",
+      "category": "ترند عربي",
+      "durationSeconds": 30,
+      "deezerTrackId": 3171733,
+      "coverUrl": "https://cdn-images.dzcdn.net/images/cover/cba314c44aa69fda03703c82f192585f/250x250-000000-80-0-0.jpg",
+      "url": "https://cdnt-preview.dzcdn.net/api/1/1/5/0/0/0/5001f740858f7405db1be1561b4a2f99.mp3?hdnea=exp=1797511967~acl=/api/1/1/5/0/0/0/5001f740858f7405db1be1561b4a2f99.mp3*~data=user_id=0,application_id=42~hmac=cfce1e722e410d9910ccc6a0859ea311a0f51c847a47ecfc2570c597ae09f366"
+    },
+    {
+      "id": "trend_dz_468069282",
+      "title": "Mogabah",
+      "artist": "Nancy Ajram",
+      "category": "ترند عربي",
+      "durationSeconds": 30,
+      "deezerTrackId": 468069282,
+      "coverUrl": "https://cdn-images.dzcdn.net/images/cover/544c38e8c1ad08cf18a93e7b816c1794/250x250-000000-80-0-0.jpg",
+      "url": "https://cdnt-preview.dzcdn.net/api/1/1/b/1/9/0/b194fdeaa2600f9c307a35a30dab2e3e.mp3?hdnea=exp=1797511967~acl=/api/1/1/b/1/9/0/b194fdeaa2600f9c307a35a30dab2e3e.mp3*~data=user_id=0,application_id=42~hmac=db9f95c772f37619fba951cf873c439d13e48b52f47d581060bb18677a6355bc"
+    },
+    {
+      "id": "trend_dz_551835922",
+      "title": "Badna Nwalee El Jaw",
+      "artist": "Nancy Ajram",
+      "category": "ترند عربي",
+      "durationSeconds": 30,
+      "deezerTrackId": 551835922,
+      "coverUrl": "https://cdn-images.dzcdn.net/images/cover/d74f81f795d441d6f7d3a4343d24ca4a/250x250-000000-80-0-0.jpg",
+      "url": "https://cdnt-preview.dzcdn.net/api/1/1/f/d/1/0/fd11184e8fbf65b83c1ff8761a6da560.mp3?hdnea=exp=1797511967~acl=/api/1/1/f/d/1/0/fd11184e8fbf65b83c1ff8761a6da560.mp3*~data=user_id=0,application_id=42~hmac=ae624b9d5452e1f60ad0895d10c02ebfff3e4b9a65ed11e5377630e98bb4d08b"
+    },
+    {
+      "id": "trend_dz_1221027802",
+      "title": "Ya Bent El Eh",
+      "artist": "Tamer Hosny",
+      "category": "ترند عربي",
+      "durationSeconds": 30,
+      "deezerTrackId": 1221027802,
+      "coverUrl": "https://cdn-images.dzcdn.net/images/cover/bd37b386f71282f9f753877196f83ae9/250x250-000000-80-0-0.jpg",
+      "url": "https://cdnt-preview.dzcdn.net/api/1/1/b/4/d/0/b4de8848e6f05432139a8559fb255ca2.mp3?hdnea=exp=1797511968~acl=/api/1/1/b/4/d/0/b4de8848e6f05432139a8559fb255ca2.mp3*~data=user_id=0,application_id=42~hmac=789138df01b2d9f60de0a901261004b429eab5c687be91744dcb034c8dc367f0"
+    },
+    {
+      "id": "trend_dz_1221027862",
+      "title": "Erga3ly",
+      "artist": "Tamer Hosny",
+      "category": "ترند عربي",
+      "durationSeconds": 30,
+      "deezerTrackId": 1221027862,
+      "coverUrl": "https://cdn-images.dzcdn.net/images/cover/bd37b386f71282f9f753877196f83ae9/250x250-000000-80-0-0.jpg",
+      "url": "https://cdnt-preview.dzcdn.net/api/1/1/1/f/e/0/1fea01b3644f7f5a999661e1b94c0ca8.mp3?hdnea=exp=1797511968~acl=/api/1/1/1/f/e/0/1fea01b3644f7f5a999661e1b94c0ca8.mp3*~data=user_id=0,application_id=42~hmac=f612b3e3be1766969284a3545ab493233137fe1008b682081090b1dde22141dd"
+    },
+    {
+      "id": "trend_dz_1221027922",
+      "title": "Ana Wala 3aref",
+      "artist": "Tamer Hosny",
+      "category": "ترند عربي",
+      "durationSeconds": 30,
+      "deezerTrackId": 1221027922,
+      "coverUrl": "https://cdn-images.dzcdn.net/images/cover/bd37b386f71282f9f753877196f83ae9/250x250-000000-80-0-0.jpg",
+      "url": "https://cdnt-preview.dzcdn.net/api/1/1/f/a/a/0/faa45cd9ab218373fdbc42cd2cb7d312.mp3?hdnea=exp=1797511968~acl=/api/1/1/f/a/a/0/faa45cd9ab218373fdbc42cd2cb7d312.mp3*~data=user_id=0,application_id=42~hmac=2784f4d38b8509f58865264fb7ec97d9a5896a0af8ed722c7724d0302fa97350"
+    },
+    {
+      "id": "trend_dz_80321556",
+      "title": "Hagat Keteir",
+      "artist": "Tamer Hosny",
+      "category": "ترند عربي",
+      "durationSeconds": 30,
+      "deezerTrackId": 80321556,
+      "coverUrl": "https://cdn-images.dzcdn.net/images/cover/45febe2bd44fe71b8d710a5dce9979ca/250x250-000000-80-0-0.jpg",
+      "url": "https://cdnt-preview.dzcdn.net/api/1/1/0/a/4/0/0a4835ed741668a31962ea7f1fcf5cc4.mp3?hdnea=exp=1797511968~acl=/api/1/1/0/a/4/0/0a4835ed741668a31962ea7f1fcf5cc4.mp3*~data=user_id=0,application_id=42~hmac=da43185e90b1c3fb167f77091e30cd89fd940119d6d70192243bdaa0d0ec522a"
+    },
+    {
+      "id": "trend_dz_2665793722",
+      "title": "We Enta Maaya",
+      "artist": "Tamer Hosny",
+      "category": "ترند عربي",
+      "durationSeconds": 30,
+      "deezerTrackId": 2665793722,
+      "coverUrl": "https://cdn-images.dzcdn.net/images/cover/9a05e60e3a6b02a86cf73ffbf790e748/250x250-000000-80-0-0.jpg",
+      "url": "https://cdnt-preview.dzcdn.net/api/1/1/6/7/d/0/67d2480dcda9df8f59e09de8d5c606c1.mp3?hdnea=exp=1797511968~acl=/api/1/1/6/7/d/0/67d2480dcda9df8f59e09de8d5c606c1.mp3*~data=user_id=0,application_id=42~hmac=52aae1f2575ad46cc6e46b767a4d4e635f607d8dbba87f1138602a38b77ede85"
     }
   ]
 }

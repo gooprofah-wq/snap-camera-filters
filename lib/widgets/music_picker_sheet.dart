@@ -28,11 +28,13 @@ class _MusicPickerSheetState extends State<MusicPickerSheet>
     with SingleTickerProviderStateMixin {
   static const List<String> _categories = [
     'الكل',
+    'ترند عربي',
+    'ترند عالمي',
+    'شرقي',
     'حماسي',
     'هادئ',
     'سينمائي',
     'ترند',
-    'شرقي',
   ];
 
   static const List<String> _quickQueries = [
@@ -89,10 +91,11 @@ class _MusicPickerSheetState extends State<MusicPickerSheet>
       await _previewPlayer.stop();
       if (track.isLocalFile) {
         await _previewPlayer.play(DeviceFileSource(track.localPath!));
-      } else if (track.remoteUrl != null && track.remoteUrl!.isNotEmpty) {
-        await _previewPlayer.play(UrlSource(track.remoteUrl!));
       } else {
-        return;
+        final freshUrl =
+            await widget.musicService.resolvePlayableRemoteUrl(track);
+        if (freshUrl == null || freshUrl.isEmpty) return;
+        await _previewPlayer.play(UrlSource(freshUrl));
       }
       if (mounted) setState(() => _playingTrackId = track.id);
     } catch (_) {

@@ -165,6 +165,31 @@ class MusicService extends ChangeNotifier {
     );
   }
 
+  /// Resolves a fresh playable MP3 URL for [track].
+  ///
+  /// For zero-storage Deezer trending entries stored by `deezerTrackId` in
+  /// `sounds.json`, fetches a fresh 30-second CDN preview URL from Deezer's
+  /// public track endpoint so catalog links never expire!
+  Future<String?> resolvePlayableRemoteUrl(MusicTrack track) async {
+    if (track.deezerTrackId != null) {
+      try {
+        final response = await _dio.get<dynamic>(
+          'https://api.deezer.com/track/${track.deezerTrackId}',
+        );
+        final data = response.data;
+        if (data is Map<String, dynamic>) {
+          final fresh = (data['preview'] as String?)?.trim();
+          if (fresh != null && fresh.isNotEmpty) {
+            return fresh;
+          }
+        }
+      } catch (_) {
+        // Fallback to stored URL if available.
+      }
+    }
+    return track.remoteUrl;
+  }
+
   /// Ensures [track] is downloaded to a local MP3 file on disk so both
   /// preview playback and Media3 Transformer muxing work reliably (and Deezer
   /// CDN preview URLs never expire mid-edit).
@@ -175,29 +200,31 @@ class MusicService extends ChangeNotifier {
       return track.localPath!;
     }
 
-    final remoteUrl = track.remoteUrl;
-    if (remoteUrl == null || remoteUrl.isEmpty) {
-      throw StateError('No audio URL available for ${track.title}');
-    }
-
     // Persist both GitHub cloud tracks and selected Deezer tracks inside
     // `app_docs/sounds_cache/` so they work offline once downloaded!
     final destFile = _cacheFileForTrack(track.id);
     if (await destFile.exists() && await destFile.length() > 0) {
+      _markCloudTrackCached(track.id, destFile.path);
       return destFile.path;
     }
 
-    await _dio.download(remoteUrl, destFile.path);
-
-    if (track.source == MusicSource.githubCloud) {
-      final idx = _cloudTracks.indexWhere((t) => t.id == track.id);
-      if (idx != -1) {
-        _cloudTracks[idx] = _cloudTracks[idx].copyWith(localPath: destFile.path);
-        notifyListeners();
-      }
+    final remoteUrl = await resolvePlayableRemoteUrl(track);
+    if (remoteUrl == null || remoteUrl.isEmpty) {
+      throw StateError('No audio URL available for ${track.title}');
     }
 
+    await _dio.download(remoteUrl, destFile.path);
+    _markCloudTrackCached(track.id, destFile.path);
+
     return destFile.path;
+  }
+
+  void _markCloudTrackCached(String trackId, String localPath) {
+    final idx = _cloudTracks.indexWhere((t) => t.id == trackId);
+    if (idx != -1) {
+      _cloudTracks[idx] = _cloudTracks[idx].copyWith(localPath: localPath);
+      notifyListeners();
+    }
   }
 
   File _cacheFileForTrack(String trackId) {

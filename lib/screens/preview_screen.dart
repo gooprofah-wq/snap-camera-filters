@@ -21,6 +21,7 @@ import '../services/memories_service.dart';
 import '../services/music_service.dart';
 import '../services/sound_service.dart';
 import '../widgets/audio_mix_sheet.dart';
+import '../widgets/filter_catalog_sheet.dart';
 import '../widgets/music_picker_sheet.dart';
 import '../widgets/photo_crop_sheet.dart';
 import '../widgets/photo_editor_toolbar.dart';
@@ -344,6 +345,48 @@ class _PreviewScreenState extends State<PreviewScreen> {
         _showToast('تعذر تحميل فلتر "${target.name}"');
       }
     }
+  }
+
+  Future<void> _openPostFilterCatalog() async {
+    final engine = widget.filterEngine;
+    if (engine == null) return;
+    HapticFeedback.selectionClick();
+    setState(() {
+      _isDrawingMode = false;
+      _selectedOverlayId = null;
+    });
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => FilterCatalogSheet(
+        filterEngine: engine,
+        activeFilterId: engine.activeFilter.id,
+        onSelectFilter: (filter) async {
+          final idx = engine.filters.indexWhere((f) => f.id == filter.id);
+          if (idx == 0) {
+            setState(() {
+              _postFilterIndex = 0;
+              _activeColorMatrix = null;
+              _isSaved = false;
+            });
+            _showFilterBadge('بدون فلتر');
+            return;
+          }
+          final selected = await engine.selectFilter(filter.id);
+          if (!mounted) return;
+          final matrix = selected?.matrix ?? selected?.fallbackMatrix;
+          if (matrix != null && matrix.length == 20) {
+            setState(() {
+              _postFilterIndex = idx >= 0 ? idx : _postFilterIndex;
+              _activeColorMatrix = matrix;
+              _isSaved = false;
+            });
+            _showFilterBadge(filter.name);
+          }
+        },
+      ),
+    );
   }
 
   void _showFilterBadge(String text) {
@@ -1056,7 +1099,7 @@ class _PreviewScreenState extends State<PreviewScreen> {
                   onUndoStroke: _undoStroke,
                   onOpenStickers: _openStickerPicker,
                   onOpenCropRotate: _openCropAndRotate,
-                  onCycleFilter: () => _stepPostCaptureFilter(1),
+                  onCycleFilter: _openPostFilterCatalog,
                   onOpenMusic: _attachedAudio != null
                       ? _openAudioMixSheet
                       : _openMusicPicker,

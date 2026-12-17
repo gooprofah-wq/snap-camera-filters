@@ -1,426 +1,2616 @@
 {
-    "version":  2,
-    "updatedAt":  "2026-12-17T14:45:00Z",
-    "filters":  [
-                    {
-                        "id":  "beauty_silk_skin",
-                        "name":  "بشرة حريرية",
-                        "engineType":  "colorMatrix",
-                        "icon":  "sparkle",
-                        "sizeKb":  1,
-                        "previewColors":  [
-                                              "#FFD1DC",
-                                              "#FFF0F5"
-                                          ],
-                        "downloadUrl":  "filters/beauty_silk_skin.json"
-                    },
-                    {
-                        "id":  "beauty_porcelain",
-                        "name":  "بورسيلين ناعم",
-                        "engineType":  "colorMatrix",
-                        "icon":  "sparkle",
-                        "sizeKb":  1,
-                        "previewColors":  [
-                                              "#FDE2E4",
-                                              "#E2ECE9"
-                                          ],
-                        "downloadUrl":  "filters/beauty_porcelain.json"
-                    },
-                    {
-                        "id":  "beauty_soft_glow",
-                        "name":  "إشراقة ناعمة",
-                        "engineType":  "colorMatrix",
-                        "icon":  "sun",
-                        "sizeKb":  1,
-                        "previewColors":  [
-                                              "#FFE5B4",
-                                              "#FFB6C1"
-                                          ],
-                        "downloadUrl":  "filters/beauty_soft_glow.json"
-                    },
-                    {
-                        "id":  "cloud_rose_velvet",
-                        "name":  "مخمل وردي",
-                        "engineType":  "colorMatrix",
-                        "icon":  "flower",
-                        "sizeKb":  1,
-                        "previewColors":  [
-                                              "#FF9A9E",
-                                              "#FECFEF"
-                                          ],
-                        "downloadUrl":  "filters/cloud_rose_velvet.json"
-                    },
-                    {
-                        "id":  "beauty_peach_touch",
-                        "name":  "لمسة خوخية",
-                        "engineType":  "colorMatrix",
-                        "icon":  "flower",
-                        "sizeKb":  1,
-                        "previewColors":  [
-                                              "#FFBE98",
-                                              "#FF8FA3"
-                                          ],
-                        "downloadUrl":  "filters/beauty_peach_touch.json"
-                    },
-                    {
-                        "id":  "beauty_morning_dew",
-                        "name":  "نور الصباح",
-                        "engineType":  "colorMatrix",
-                        "icon":  "sun",
-                        "sizeKb":  1,
-                        "previewColors":  [
-                                              "#FFF5D6",
-                                              "#CBE8F6"
-                                          ],
-                        "downloadUrl":  "filters/beauty_morning_dew.json"
-                    },
-                    {
-                        "id":  "beauty_fresh_skin",
-                        "name":  "نضارة طبيعية",
-                        "engineType":  "colorMatrix",
-                        "icon":  "sparkle",
-                        "sizeKb":  1,
-                        "previewColors":  [
-                                              "#F9D5E5",
-                                              "#EEAC99"
-                                          ],
-                        "downloadUrl":  "filters/beauty_fresh_skin.json"
-                    },
-                    {
-                        "id":  "cloud_sunset_dream",
-                        "name":  "غروب حالم",
-                        "engineType":  "colorMatrix",
-                        "icon":  "sunset",
-                        "sizeKb":  1,
-                        "previewColors":  [
-                                              "#FF5F6D",
-                                              "#FFC371"
-                                          ],
-                        "downloadUrl":  "filters/cloud_sunset_dream.json"
-                    },
-                    {
-                        "id":  "gold_warm_hour",
-                        "name":  "ذهب دافئ",
-                        "engineType":  "colorMatrix",
-                        "icon":  "sun",
-                        "sizeKb":  1,
-                        "previewColors":  [
-                                              "#F6D365",
-                                              "#FDA085"
-                                          ],
-                        "downloadUrl":  "filters/gold_warm_hour.json"
-                    },
-                    {
-                        "id":  "gold_late_sun",
-                        "name":  "شمس الأصيل",
-                        "engineType":  "colorMatrix",
-                        "icon":  "sunset",
-                        "sizeKb":  1,
-                        "previewColors":  [
-                                              "#FF7E5F",
-                                              "#FEB47B"
-                                          ],
-                        "downloadUrl":  "filters/gold_late_sun.json"
-                    },
-                    {
-                        "id":  "gold_soft_honey",
-                        "name":  "عسل ناعم",
-                        "engineType":  "colorMatrix",
-                        "icon":  "sun",
-                        "sizeKb":  1,
-                        "previewColors":  [
-                                              "#F7B733",
-                                              "#FC4A1A"
-                                          ],
-                        "downloadUrl":  "filters/gold_soft_honey.json"
-                    },
-                    {
-                        "id":  "gold_caramel",
-                        "name":  "كراميل دافئ",
-                        "engineType":  "colorMatrix",
-                        "icon":  "sunset",
-                        "sizeKb":  1,
-                        "previewColors":  [
-                                              "#D1913C",
-                                              "#FFD194"
-                                          ],
-                        "downloadUrl":  "filters/gold_caramel.json"
-                    },
-                    {
-                        "id":  "gold_desert_warm",
-                        "name":  "دفء الصحراء",
-                        "engineType":  "colorMatrix",
-                        "icon":  "sun",
-                        "sizeKb":  1,
-                        "previewColors":  [
-                                              "#E6A15C",
-                                              "#B85D3B"
-                                          ],
-                        "downloadUrl":  "filters/gold_desert_warm.json"
-                    },
-                    {
-                        "id":  "gold_solar_flare",
-                        "name":  "وهج شمسي",
-                        "engineType":  "colorMatrix",
-                        "icon":  "sun",
-                        "sizeKb":  1,
-                        "previewColors":  [
-                                              "#FFEFBA",
-                                              "#FF9966"
-                                          ],
-                        "downloadUrl":  "filters/gold_solar_flare.json"
-                    },
-                    {
-                        "id":  "cloud_emerald_lush",
-                        "name":  "أخضر طبيعي",
-                        "engineType":  "colorMatrix",
-                        "icon":  "leaf",
-                        "sizeKb":  1,
-                        "previewColors":  [
-                                              "#11998E",
-                                              "#38EF7D"
-                                          ],
-                        "downloadUrl":  "filters/cloud_emerald_lush.json"
-                    },
-                    {
-                        "id":  "cloud_arctic_ice",
-                        "name":  "نسيم ثلجي",
-                        "engineType":  "colorMatrix",
-                        "icon":  "snowflake",
-                        "sizeKb":  1,
-                        "previewColors":  [
-                                              "#74EBD5",
-                                              "#9FACE6"
-                                          ],
-                        "downloadUrl":  "filters/cloud_arctic_ice.json"
-                    },
-                    {
-                        "id":  "travel_ocean_blue",
-                        "name":  "أزرق البحر",
-                        "engineType":  "colorMatrix",
-                        "icon":  "snowflake",
-                        "sizeKb":  1,
-                        "previewColors":  [
-                                              "#00B4DB",
-                                              "#0083B0"
-                                          ],
-                        "downloadUrl":  "filters/travel_ocean_blue.json"
-                    },
-                    {
-                        "id":  "travel_clear_sky",
-                        "name":  "سماء صافية",
-                        "engineType":  "colorMatrix",
-                        "icon":  "sun",
-                        "sizeKb":  1,
-                        "previewColors":  [
-                                              "#56CCF2",
-                                              "#2F80ED"
-                                          ],
-                        "downloadUrl":  "filters/travel_clear_sky.json"
-                    },
-                    {
-                        "id":  "travel_tropical",
-                        "name":  "غابة استوائية",
-                        "engineType":  "colorMatrix",
-                        "icon":  "leaf",
-                        "sizeKb":  1,
-                        "previewColors":  [
-                                              "#00B09B",
-                                              "#96C93D"
-                                          ],
-                        "downloadUrl":  "filters/travel_tropical.json"
-                    },
-                    {
-                        "id":  "travel_summer_beach",
-                        "name":  "شاطئ صيفي",
-                        "engineType":  "colorMatrix",
-                        "icon":  "sunset",
-                        "sizeKb":  1,
-                        "previewColors":  [
-                                              "#43C6AC",
-                                              "#F8FFAE"
-                                          ],
-                        "downloadUrl":  "filters/travel_summer_beach.json"
-                    },
-                    {
-                        "id":  "travel_misty_peaks",
-                        "name":  "جبال الضباب",
-                        "engineType":  "colorMatrix",
-                        "icon":  "snowflake",
-                        "sizeKb":  1,
-                        "previewColors":  [
-                                              "#8E9EAB",
-                                              "#EEF2F3"
-                                          ],
-                        "downloadUrl":  "filters/travel_misty_peaks.json"
-                    },
-                    {
-                        "id":  "cloud_neon_cyber",
-                        "name":  "نيون ليلي",
-                        "engineType":  "colorMatrix",
-                        "icon":  "bolt",
-                        "sizeKb":  1,
-                        "previewColors":  [
-                                              "#F953C6",
-                                              "#00D2FF"
-                                          ],
-                        "downloadUrl":  "filters/cloud_neon_cyber.json"
-                    },
-                    {
-                        "id":  "night_cyber_blue",
-                        "name":  "سايبر أزرق",
-                        "engineType":  "colorMatrix",
-                        "icon":  "bolt",
-                        "sizeKb":  1,
-                        "previewColors":  [
-                                              "#1A2980",
-                                              "#26D0CE"
-                                          ],
-                        "downloadUrl":  "filters/night_cyber_blue.json"
-                    },
-                    {
-                        "id":  "night_city_lights",
-                        "name":  "أضواء المدينة",
-                        "engineType":  "colorMatrix",
-                        "icon":  "moon",
-                        "sizeKb":  1,
-                        "previewColors":  [
-                                              "#FF6B6B",
-                                              "#4ECDC4"
-                                          ],
-                        "downloadUrl":  "filters/night_city_lights.json"
-                    },
-                    {
-                        "id":  "night_violet_dusk",
-                        "name":  "ليل بنفسجي",
-                        "engineType":  "colorMatrix",
-                        "icon":  "moon",
-                        "sizeKb":  1,
-                        "previewColors":  [
-                                              "#5C169B",
-                                              "#B06AB3"
-                                          ],
-                        "downloadUrl":  "filters/night_violet_dusk.json"
-                    },
-                    {
-                        "id":  "night_silver_moon",
-                        "name":  "قمر فضي",
-                        "engineType":  "colorMatrix",
-                        "icon":  "moon",
-                        "sizeKb":  1,
-                        "previewColors":  [
-                                              "#2C3E50",
-                                              "#BDC3C7"
-                                          ],
-                        "downloadUrl":  "filters/night_silver_moon.json"
-                    },
-                    {
-                        "id":  "night_dark_cinema",
-                        "name":  "سينما داكنة",
-                        "engineType":  "colorMatrix",
-                        "icon":  "film",
-                        "sizeKb":  1,
-                        "previewColors":  [
-                                              "#0F2027",
-                                              "#2C5364"
-                                          ],
-                        "downloadUrl":  "filters/night_dark_cinema.json"
-                    },
-                    {
-                        "id":  "night_ember_glow",
-                        "name":  "جمر ليلي",
-                        "engineType":  "colorMatrix",
-                        "icon":  "bolt",
-                        "sizeKb":  1,
-                        "previewColors":  [
-                                              "#8E0E00",
-                                              "#1F1C18"
-                                          ],
-                        "downloadUrl":  "filters/night_ember_glow.json"
-                    },
-                    {
-                        "id":  "cloud_vintage_film",
-                        "name":  "فيلم قديم",
-                        "engineType":  "colorMatrix",
-                        "icon":  "film",
-                        "sizeKb":  1,
-                        "previewColors":  [
-                                              "#D4A373",
-                                              "#6B4F4F"
-                                          ],
-                        "downloadUrl":  "filters/cloud_vintage_film.json"
-                    },
-                    {
-                        "id":  "mono_cinema_noir",
-                        "name":  "نوار سينمائي",
-                        "engineType":  "colorMatrix",
-                        "icon":  "contrast",
-                        "sizeKb":  1,
-                        "previewColors":  [
-                                              "#232526",
-                                              "#414345"
-                                          ],
-                        "downloadUrl":  "filters/mono_cinema_noir.json"
-                    },
-                    {
-                        "id":  "mono_soft_bw",
-                        "name":  "أحادي ناعم",
-                        "engineType":  "colorMatrix",
-                        "icon":  "contrast",
-                        "sizeKb":  1,
-                        "previewColors":  [
-                                              "#D7D2CC",
-                                              "#304352"
-                                          ],
-                        "downloadUrl":  "filters/mono_soft_bw.json"
-                    },
-                    {
-                        "id":  "mono_crisp_ink",
-                        "name":  "تباين حاد",
-                        "engineType":  "colorMatrix",
-                        "icon":  "contrast",
-                        "sizeKb":  1,
-                        "previewColors":  [
-                                              "#FFFFFF",
-                                              "#000000"
-                                          ],
-                        "downloadUrl":  "filters/mono_crisp_ink.json"
-                    },
-                    {
-                        "id":  "film_retro_70s",
-                        "name":  "ريترو 1970",
-                        "engineType":  "colorMatrix",
-                        "icon":  "film",
-                        "sizeKb":  1,
-                        "previewColors":  [
-                                              "#E67E22",
-                                              "#8D6E63"
-                                          ],
-                        "downloadUrl":  "filters/film_retro_70s.json"
-                    },
-                    {
-                        "id":  "film_polaroid",
-                        "name":  "بولارويد دافئ",
-                        "engineType":  "colorMatrix",
-                        "icon":  "film",
-                        "sizeKb":  1,
-                        "previewColors":  [
-                                              "#EAD9C3",
-                                              "#9E7B66"
-                                          ],
-                        "downloadUrl":  "filters/film_polaroid.json"
-                    },
-                    {
-                        "id":  "mono_silver_ink",
-                        "name":  "حبر كلاسيكي",
-                        "engineType":  "colorMatrix",
-                        "icon":  "contrast",
-                        "sizeKb":  1,
-                        "previewColors":  [
-                                              "#A8B2C1",
-                                              "#1F242D"
-                                          ],
-                        "downloadUrl":  "filters/mono_silver_ink.json"
-                    }
-                ]
+  "version": 3,
+  "updatedAt": "2026-12-17T15:38:00Z",
+  "totalCount": 200,
+  "categories": [
+    "سيلفي",
+    "سينمائي",
+    "دافئ",
+    "بارد",
+    "كلاسيكي",
+    "ليلي",
+    "أبيض وأسود"
+  ],
+  "filters": [
+    {
+      "id": "selfie_01",
+      "name": "بشرة حريرية",
+      "category": "سيلفي",
+      "engineType": "colorMatrix",
+      "icon": "sparkle",
+      "sizeKb": 1,
+      "previewColors": [
+        "#FFD1DC",
+        "#FFF0F5"
+      ],
+      "downloadUrl": "filters/selfie_01.json"
+    },
+    {
+      "id": "selfie_02",
+      "name": "بورسيلين ناعم",
+      "category": "سيلفي",
+      "engineType": "colorMatrix",
+      "icon": "sparkle",
+      "sizeKb": 1,
+      "previewColors": [
+        "#FF9A9E",
+        "#FECFEF"
+      ],
+      "downloadUrl": "filters/selfie_02.json"
+    },
+    {
+      "id": "selfie_03",
+      "name": "إشراقة ناعمة",
+      "category": "سيلفي",
+      "engineType": "colorMatrix",
+      "icon": "sparkle",
+      "sizeKb": 1,
+      "previewColors": [
+        "#FFE5B4",
+        "#FFB6C1"
+      ],
+      "downloadUrl": "filters/selfie_03.json"
+    },
+    {
+      "id": "selfie_04",
+      "name": "مخمل وردي",
+      "category": "سيلفي",
+      "engineType": "colorMatrix",
+      "icon": "sparkle",
+      "sizeKb": 1,
+      "previewColors": [
+        "#FDE2E4",
+        "#E2ECE9"
+      ],
+      "downloadUrl": "filters/selfie_04.json"
+    },
+    {
+      "id": "selfie_05",
+      "name": "لمسة خوخية",
+      "category": "سيلفي",
+      "engineType": "colorMatrix",
+      "icon": "sparkle",
+      "sizeKb": 1,
+      "previewColors": [
+        "#FFBE98",
+        "#FF8FA3"
+      ],
+      "downloadUrl": "filters/selfie_05.json"
+    },
+    {
+      "id": "selfie_06",
+      "name": "نور الصباح",
+      "category": "سيلفي",
+      "engineType": "colorMatrix",
+      "icon": "sparkle",
+      "sizeKb": 1,
+      "previewColors": [
+        "#F9D5E5",
+        "#EEAC99"
+      ],
+      "downloadUrl": "filters/selfie_06.json"
+    },
+    {
+      "id": "selfie_07",
+      "name": "نضارة طبيعية",
+      "category": "سيلفي",
+      "engineType": "colorMatrix",
+      "icon": "sparkle",
+      "sizeKb": 1,
+      "previewColors": [
+        "#FFD1DC",
+        "#FFF0F5"
+      ],
+      "downloadUrl": "filters/selfie_07.json"
+    },
+    {
+      "id": "selfie_08",
+      "name": "سيلفي ملكي",
+      "category": "سيلفي",
+      "engineType": "colorMatrix",
+      "icon": "sparkle",
+      "sizeKb": 1,
+      "previewColors": [
+        "#FF9A9E",
+        "#FECFEF"
+      ],
+      "downloadUrl": "filters/selfie_08.json"
+    },
+    {
+      "id": "selfie_09",
+      "name": "وهج لؤلؤي",
+      "category": "سيلفي",
+      "engineType": "colorMatrix",
+      "icon": "sparkle",
+      "sizeKb": 1,
+      "previewColors": [
+        "#FFE5B4",
+        "#FFB6C1"
+      ],
+      "downloadUrl": "filters/selfie_09.json"
+    },
+    {
+      "id": "selfie_10",
+      "name": "تصفية نقية",
+      "category": "سيلفي",
+      "engineType": "colorMatrix",
+      "icon": "sparkle",
+      "sizeKb": 1,
+      "previewColors": [
+        "#FDE2E4",
+        "#E2ECE9"
+      ],
+      "downloadUrl": "filters/selfie_10.json"
+    },
+    {
+      "id": "selfie_11",
+      "name": "إضاءة استوديو",
+      "category": "سيلفي",
+      "engineType": "colorMatrix",
+      "icon": "sparkle",
+      "sizeKb": 1,
+      "previewColors": [
+        "#FFBE98",
+        "#FF8FA3"
+      ],
+      "downloadUrl": "filters/selfie_11.json"
+    },
+    {
+      "id": "selfie_12",
+      "name": "جمال هادئ",
+      "category": "سيلفي",
+      "engineType": "colorMatrix",
+      "icon": "sparkle",
+      "sizeKb": 1,
+      "previewColors": [
+        "#F9D5E5",
+        "#EEAC99"
+      ],
+      "downloadUrl": "filters/selfie_12.json"
+    },
+    {
+      "id": "selfie_13",
+      "name": "بشرة مخملية",
+      "category": "سيلفي",
+      "engineType": "colorMatrix",
+      "icon": "sparkle",
+      "sizeKb": 1,
+      "previewColors": [
+        "#FFD1DC",
+        "#FFF0F5"
+      ],
+      "downloadUrl": "filters/selfie_13.json"
+    },
+    {
+      "id": "selfie_14",
+      "name": "ورد الفجر",
+      "category": "سيلفي",
+      "engineType": "colorMatrix",
+      "icon": "sparkle",
+      "sizeKb": 1,
+      "previewColors": [
+        "#FF9A9E",
+        "#FECFEF"
+      ],
+      "downloadUrl": "filters/selfie_14.json"
+    },
+    {
+      "id": "selfie_15",
+      "name": "ضوء ناعم",
+      "category": "سيلفي",
+      "engineType": "colorMatrix",
+      "icon": "sparkle",
+      "sizeKb": 1,
+      "previewColors": [
+        "#FFE5B4",
+        "#FFB6C1"
+      ],
+      "downloadUrl": "filters/selfie_15.json"
+    },
+    {
+      "id": "selfie_16",
+      "name": "توهج أنثوي",
+      "category": "سيلفي",
+      "engineType": "colorMatrix",
+      "icon": "sparkle",
+      "sizeKb": 1,
+      "previewColors": [
+        "#FDE2E4",
+        "#E2ECE9"
+      ],
+      "downloadUrl": "filters/selfie_16.json"
+    },
+    {
+      "id": "selfie_17",
+      "name": "بريق الألماس",
+      "category": "سيلفي",
+      "engineType": "colorMatrix",
+      "icon": "sparkle",
+      "sizeKb": 1,
+      "previewColors": [
+        "#FFBE98",
+        "#FF8FA3"
+      ],
+      "downloadUrl": "filters/selfie_17.json"
+    },
+    {
+      "id": "selfie_18",
+      "name": "صفاء الكريستال",
+      "category": "سيلفي",
+      "engineType": "colorMatrix",
+      "icon": "sparkle",
+      "sizeKb": 1,
+      "previewColors": [
+        "#F9D5E5",
+        "#EEAC99"
+      ],
+      "downloadUrl": "filters/selfie_18.json"
+    },
+    {
+      "id": "selfie_19",
+      "name": "ندى الورد",
+      "category": "سيلفي",
+      "engineType": "colorMatrix",
+      "icon": "sparkle",
+      "sizeKb": 1,
+      "previewColors": [
+        "#FFD1DC",
+        "#FFF0F5"
+      ],
+      "downloadUrl": "filters/selfie_19.json"
+    },
+    {
+      "id": "selfie_20",
+      "name": "لمعة حرير",
+      "category": "سيلفي",
+      "engineType": "colorMatrix",
+      "icon": "sparkle",
+      "sizeKb": 1,
+      "previewColors": [
+        "#FF9A9E",
+        "#FECFEF"
+      ],
+      "downloadUrl": "filters/selfie_20.json"
+    },
+    {
+      "id": "selfie_21",
+      "name": "سيلفي طبيعي",
+      "category": "سيلفي",
+      "engineType": "colorMatrix",
+      "icon": "sparkle",
+      "sizeKb": 1,
+      "previewColors": [
+        "#FFE5B4",
+        "#FFB6C1"
+      ],
+      "downloadUrl": "filters/selfie_21.json"
+    },
+    {
+      "id": "selfie_22",
+      "name": "نور القمر",
+      "category": "سيلفي",
+      "engineType": "colorMatrix",
+      "icon": "sparkle",
+      "sizeKb": 1,
+      "previewColors": [
+        "#FDE2E4",
+        "#E2ECE9"
+      ],
+      "downloadUrl": "filters/selfie_22.json"
+    },
+    {
+      "id": "selfie_23",
+      "name": "غيمة وردية",
+      "category": "سيلفي",
+      "engineType": "colorMatrix",
+      "icon": "sparkle",
+      "sizeKb": 1,
+      "previewColors": [
+        "#FFBE98",
+        "#FF8FA3"
+      ],
+      "downloadUrl": "filters/selfie_23.json"
+    },
+    {
+      "id": "selfie_24",
+      "name": "إشراقة ذهبية",
+      "category": "سيلفي",
+      "engineType": "colorMatrix",
+      "icon": "sparkle",
+      "sizeKb": 1,
+      "previewColors": [
+        "#F9D5E5",
+        "#EEAC99"
+      ],
+      "downloadUrl": "filters/selfie_24.json"
+    },
+    {
+      "id": "selfie_25",
+      "name": "وجه مشرق",
+      "category": "سيلفي",
+      "engineType": "colorMatrix",
+      "icon": "sparkle",
+      "sizeKb": 1,
+      "previewColors": [
+        "#FFD1DC",
+        "#FFF0F5"
+      ],
+      "downloadUrl": "filters/selfie_25.json"
+    },
+    {
+      "id": "selfie_26",
+      "name": "تفتيح ناعم",
+      "category": "سيلفي",
+      "engineType": "colorMatrix",
+      "icon": "sparkle",
+      "sizeKb": 1,
+      "previewColors": [
+        "#FF9A9E",
+        "#FECFEF"
+      ],
+      "downloadUrl": "filters/selfie_26.json"
+    },
+    {
+      "id": "selfie_27",
+      "name": "نعومة الساتان",
+      "category": "سيلفي",
+      "engineType": "colorMatrix",
+      "icon": "sparkle",
+      "sizeKb": 1,
+      "previewColors": [
+        "#FFE5B4",
+        "#FFB6C1"
+      ],
+      "downloadUrl": "filters/selfie_27.json"
+    },
+    {
+      "id": "selfie_28",
+      "name": "جمال كلاسيك",
+      "category": "سيلفي",
+      "engineType": "colorMatrix",
+      "icon": "sparkle",
+      "sizeKb": 1,
+      "previewColors": [
+        "#FDE2E4",
+        "#E2ECE9"
+      ],
+      "downloadUrl": "filters/selfie_28.json"
+    },
+    {
+      "id": "selfie_29",
+      "name": "إضاءة مثالية",
+      "category": "سيلفي",
+      "engineType": "colorMatrix",
+      "icon": "sparkle",
+      "sizeKb": 1,
+      "previewColors": [
+        "#FFBE98",
+        "#FF8FA3"
+      ],
+      "downloadUrl": "filters/selfie_29.json"
+    },
+    {
+      "id": "selfie_30",
+      "name": "سيلفي نادين",
+      "category": "سيلفي",
+      "engineType": "colorMatrix",
+      "icon": "sparkle",
+      "sizeKb": 1,
+      "previewColors": [
+        "#F9D5E5",
+        "#EEAC99"
+      ],
+      "downloadUrl": "filters/selfie_30.json"
+    },
+    {
+      "id": "cinema_01",
+      "name": "سينما داكنة",
+      "category": "سينمائي",
+      "engineType": "colorMatrix",
+      "icon": "film",
+      "sizeKb": 1,
+      "previewColors": [
+        "#0F2027",
+        "#2C5364"
+      ],
+      "downloadUrl": "filters/cinema_01.json"
+    },
+    {
+      "id": "cinema_02",
+      "name": "هوليوود 35mm",
+      "category": "سينمائي",
+      "engineType": "colorMatrix",
+      "icon": "film",
+      "sizeKb": 1,
+      "previewColors": [
+        "#1D4350",
+        "#A43931"
+      ],
+      "downloadUrl": "filters/cinema_02.json"
+    },
+    {
+      "id": "cinema_03",
+      "name": "تيل وبرتقالي",
+      "category": "سينمائي",
+      "engineType": "colorMatrix",
+      "icon": "film",
+      "sizeKb": 1,
+      "previewColors": [
+        "#283048",
+        "#859398"
+      ],
+      "downloadUrl": "filters/cinema_03.json"
+    },
+    {
+      "id": "cinema_04",
+      "name": "إخراج درامي",
+      "category": "سينمائي",
+      "engineType": "colorMatrix",
+      "icon": "film",
+      "sizeKb": 1,
+      "previewColors": [
+        "#16222A",
+        "#3A6073"
+      ],
+      "downloadUrl": "filters/cinema_04.json"
+    },
+    {
+      "id": "cinema_05",
+      "name": "عدسة أنامورفيك",
+      "category": "سينمائي",
+      "engineType": "colorMatrix",
+      "icon": "film",
+      "sizeKb": 1,
+      "previewColors": [
+        "#00416A",
+        "#E4E5E6"
+      ],
+      "downloadUrl": "filters/cinema_05.json"
+    },
+    {
+      "id": "cinema_06",
+      "name": "مشهد ملحمي",
+      "category": "سينمائي",
+      "engineType": "colorMatrix",
+      "icon": "film",
+      "sizeKb": 1,
+      "previewColors": [
+        "#232526",
+        "#414345"
+      ],
+      "downloadUrl": "filters/cinema_06.json"
+    },
+    {
+      "id": "cinema_07",
+      "name": "ظلال السينما",
+      "category": "سينمائي",
+      "engineType": "colorMatrix",
+      "icon": "film",
+      "sizeKb": 1,
+      "previewColors": [
+        "#0F2027",
+        "#2C5364"
+      ],
+      "downloadUrl": "filters/cinema_07.json"
+    },
+    {
+      "id": "cinema_08",
+      "name": "فيلم أوروبي",
+      "category": "سينمائي",
+      "engineType": "colorMatrix",
+      "icon": "film",
+      "sizeKb": 1,
+      "previewColors": [
+        "#1D4350",
+        "#A43931"
+      ],
+      "downloadUrl": "filters/cinema_08.json"
+    },
+    {
+      "id": "cinema_09",
+      "name": "تصوير احترافي",
+      "category": "سينمائي",
+      "engineType": "colorMatrix",
+      "icon": "film",
+      "sizeKb": 1,
+      "previewColors": [
+        "#283048",
+        "#859398"
+      ],
+      "downloadUrl": "filters/cinema_09.json"
+    },
+    {
+      "id": "cinema_10",
+      "name": "عمق الألوان",
+      "category": "سينمائي",
+      "engineType": "colorMatrix",
+      "icon": "film",
+      "sizeKb": 1,
+      "previewColors": [
+        "#16222A",
+        "#3A6073"
+      ],
+      "downloadUrl": "filters/cinema_10.json"
+    },
+    {
+      "id": "cinema_11",
+      "name": "شاشة عريضة",
+      "category": "سينمائي",
+      "engineType": "colorMatrix",
+      "icon": "film",
+      "sizeKb": 1,
+      "previewColors": [
+        "#00416A",
+        "#E4E5E6"
+      ],
+      "downloadUrl": "filters/cinema_11.json"
+    },
+    {
+      "id": "cinema_12",
+      "name": "تباين فيلمي",
+      "category": "سينمائي",
+      "engineType": "colorMatrix",
+      "icon": "film",
+      "sizeKb": 1,
+      "previewColors": [
+        "#232526",
+        "#414345"
+      ],
+      "downloadUrl": "filters/cinema_12.json"
+    },
+    {
+      "id": "cinema_13",
+      "name": "كادر سينمائي",
+      "category": "سينمائي",
+      "engineType": "colorMatrix",
+      "icon": "film",
+      "sizeKb": 1,
+      "previewColors": [
+        "#0F2027",
+        "#2C5364"
+      ],
+      "downloadUrl": "filters/cinema_13.json"
+    },
+    {
+      "id": "cinema_14",
+      "name": "نغمة باريس",
+      "category": "سينمائي",
+      "engineType": "colorMatrix",
+      "icon": "film",
+      "sizeKb": 1,
+      "previewColors": [
+        "#1D4350",
+        "#A43931"
+      ],
+      "downloadUrl": "filters/cinema_14.json"
+    },
+    {
+      "id": "cinema_15",
+      "name": "لقطة لندن",
+      "category": "سينمائي",
+      "engineType": "colorMatrix",
+      "icon": "film",
+      "sizeKb": 1,
+      "previewColors": [
+        "#283048",
+        "#859398"
+      ],
+      "downloadUrl": "filters/cinema_15.json"
+    },
+    {
+      "id": "cinema_16",
+      "name": "إضاءة مسرح",
+      "category": "سينمائي",
+      "engineType": "colorMatrix",
+      "icon": "film",
+      "sizeKb": 1,
+      "previewColors": [
+        "#16222A",
+        "#3A6073"
+      ],
+      "downloadUrl": "filters/cinema_16.json"
+    },
+    {
+      "id": "cinema_17",
+      "name": "دراما صامتة",
+      "category": "سينمائي",
+      "engineType": "colorMatrix",
+      "icon": "film",
+      "sizeKb": 1,
+      "previewColors": [
+        "#00416A",
+        "#E4E5E6"
+      ],
+      "downloadUrl": "filters/cinema_17.json"
+    },
+    {
+      "id": "cinema_18",
+      "name": "سحر هوليوود",
+      "category": "سينمائي",
+      "engineType": "colorMatrix",
+      "icon": "film",
+      "sizeKb": 1,
+      "previewColors": [
+        "#232526",
+        "#414345"
+      ],
+      "downloadUrl": "filters/cinema_18.json"
+    },
+    {
+      "id": "cinema_19",
+      "name": "ألوان نيتفليكس",
+      "category": "سينمائي",
+      "engineType": "colorMatrix",
+      "icon": "film",
+      "sizeKb": 1,
+      "previewColors": [
+        "#0F2027",
+        "#2C5364"
+      ],
+      "downloadUrl": "filters/cinema_19.json"
+    },
+    {
+      "id": "cinema_20",
+      "name": "إطار ذهبي",
+      "category": "سينمائي",
+      "engineType": "colorMatrix",
+      "icon": "film",
+      "sizeKb": 1,
+      "previewColors": [
+        "#1D4350",
+        "#A43931"
+      ],
+      "downloadUrl": "filters/cinema_20.json"
+    },
+    {
+      "id": "cinema_21",
+      "name": "ضباب سينمائي",
+      "category": "سينمائي",
+      "engineType": "colorMatrix",
+      "icon": "film",
+      "sizeKb": 1,
+      "previewColors": [
+        "#283048",
+        "#859398"
+      ],
+      "downloadUrl": "filters/cinema_21.json"
+    },
+    {
+      "id": "cinema_22",
+      "name": "غروب هوليوود",
+      "category": "سينمائي",
+      "engineType": "colorMatrix",
+      "icon": "film",
+      "sizeKb": 1,
+      "previewColors": [
+        "#16222A",
+        "#3A6073"
+      ],
+      "downloadUrl": "filters/cinema_22.json"
+    },
+    {
+      "id": "cinema_23",
+      "name": "تباين فاخر",
+      "category": "سينمائي",
+      "engineType": "colorMatrix",
+      "icon": "film",
+      "sizeKb": 1,
+      "previewColors": [
+        "#00416A",
+        "#E4E5E6"
+      ],
+      "downloadUrl": "filters/cinema_23.json"
+    },
+    {
+      "id": "cinema_24",
+      "name": "فيلم وثائقي",
+      "category": "سينمائي",
+      "engineType": "colorMatrix",
+      "icon": "film",
+      "sizeKb": 1,
+      "previewColors": [
+        "#232526",
+        "#414345"
+      ],
+      "downloadUrl": "filters/cinema_24.json"
+    },
+    {
+      "id": "cinema_25",
+      "name": "عدسة 50mm",
+      "category": "سينمائي",
+      "engineType": "colorMatrix",
+      "icon": "film",
+      "sizeKb": 1,
+      "previewColors": [
+        "#0F2027",
+        "#2C5364"
+      ],
+      "downloadUrl": "filters/cinema_25.json"
+    },
+    {
+      "id": "cinema_26",
+      "name": "مشهد ليلي",
+      "category": "سينمائي",
+      "engineType": "colorMatrix",
+      "icon": "film",
+      "sizeKb": 1,
+      "previewColors": [
+        "#1D4350",
+        "#A43931"
+      ],
+      "downloadUrl": "filters/cinema_26.json"
+    },
+    {
+      "id": "cinema_27",
+      "name": "أثر الكاميرا",
+      "category": "سينمائي",
+      "engineType": "colorMatrix",
+      "icon": "film",
+      "sizeKb": 1,
+      "previewColors": [
+        "#283048",
+        "#859398"
+      ],
+      "downloadUrl": "filters/cinema_27.json"
+    },
+    {
+      "id": "cinema_28",
+      "name": "فيلم حديث",
+      "category": "سينمائي",
+      "engineType": "colorMatrix",
+      "icon": "film",
+      "sizeKb": 1,
+      "previewColors": [
+        "#16222A",
+        "#3A6073"
+      ],
+      "downloadUrl": "filters/cinema_28.json"
+    },
+    {
+      "id": "cinema_29",
+      "name": "طابع إيطالي",
+      "category": "سينمائي",
+      "engineType": "colorMatrix",
+      "icon": "film",
+      "sizeKb": 1,
+      "previewColors": [
+        "#00416A",
+        "#E4E5E6"
+      ],
+      "downloadUrl": "filters/cinema_29.json"
+    },
+    {
+      "id": "cinema_30",
+      "name": "لمسة المخرج",
+      "category": "سينمائي",
+      "engineType": "colorMatrix",
+      "icon": "film",
+      "sizeKb": 1,
+      "previewColors": [
+        "#232526",
+        "#414345"
+      ],
+      "downloadUrl": "filters/cinema_30.json"
+    },
+    {
+      "id": "warm_01",
+      "name": "غروب حالم",
+      "category": "دافئ",
+      "engineType": "colorMatrix",
+      "icon": "sunset",
+      "sizeKb": 1,
+      "previewColors": [
+        "#FF5F6D",
+        "#FFC371"
+      ],
+      "downloadUrl": "filters/warm_01.json"
+    },
+    {
+      "id": "warm_02",
+      "name": "ذهب دافئ",
+      "category": "دافئ",
+      "engineType": "colorMatrix",
+      "icon": "sunset",
+      "sizeKb": 1,
+      "previewColors": [
+        "#F6D365",
+        "#FDA085"
+      ],
+      "downloadUrl": "filters/warm_02.json"
+    },
+    {
+      "id": "warm_03",
+      "name": "شمس الأصيل",
+      "category": "دافئ",
+      "engineType": "colorMatrix",
+      "icon": "sunset",
+      "sizeKb": 1,
+      "previewColors": [
+        "#FF7E5F",
+        "#FEB47B"
+      ],
+      "downloadUrl": "filters/warm_03.json"
+    },
+    {
+      "id": "warm_04",
+      "name": "عسل ناعم",
+      "category": "دافئ",
+      "engineType": "colorMatrix",
+      "icon": "sunset",
+      "sizeKb": 1,
+      "previewColors": [
+        "#F7B733",
+        "#FC4A1A"
+      ],
+      "downloadUrl": "filters/warm_04.json"
+    },
+    {
+      "id": "warm_05",
+      "name": "كراميل دافئ",
+      "category": "دافئ",
+      "engineType": "colorMatrix",
+      "icon": "sunset",
+      "sizeKb": 1,
+      "previewColors": [
+        "#D1913C",
+        "#FFD194"
+      ],
+      "downloadUrl": "filters/warm_05.json"
+    },
+    {
+      "id": "warm_06",
+      "name": "دفء الصحراء",
+      "category": "دافئ",
+      "engineType": "colorMatrix",
+      "icon": "sunset",
+      "sizeKb": 1,
+      "previewColors": [
+        "#E6A15C",
+        "#B85D3B"
+      ],
+      "downloadUrl": "filters/warm_06.json"
+    },
+    {
+      "id": "warm_07",
+      "name": "وهج شمسي",
+      "category": "دافئ",
+      "engineType": "colorMatrix",
+      "icon": "sunset",
+      "sizeKb": 1,
+      "previewColors": [
+        "#FF5F6D",
+        "#FFC371"
+      ],
+      "downloadUrl": "filters/warm_07.json"
+    },
+    {
+      "id": "warm_08",
+      "name": "خريف ذهبي",
+      "category": "دافئ",
+      "engineType": "colorMatrix",
+      "icon": "sunset",
+      "sizeKb": 1,
+      "previewColors": [
+        "#F6D365",
+        "#FDA085"
+      ],
+      "downloadUrl": "filters/warm_08.json"
+    },
+    {
+      "id": "warm_09",
+      "name": "رمل الشاطئ",
+      "category": "دافئ",
+      "engineType": "colorMatrix",
+      "icon": "sunset",
+      "sizeKb": 1,
+      "previewColors": [
+        "#FF7E5F",
+        "#FEB47B"
+      ],
+      "downloadUrl": "filters/warm_09.json"
+    },
+    {
+      "id": "warm_10",
+      "name": "ضوء العصر",
+      "category": "دافئ",
+      "engineType": "colorMatrix",
+      "icon": "sunset",
+      "sizeKb": 1,
+      "previewColors": [
+        "#F7B733",
+        "#FC4A1A"
+      ],
+      "downloadUrl": "filters/warm_10.json"
+    },
+    {
+      "id": "warm_11",
+      "name": "نحاس لامع",
+      "category": "دافئ",
+      "engineType": "colorMatrix",
+      "icon": "sunset",
+      "sizeKb": 1,
+      "previewColors": [
+        "#D1913C",
+        "#FFD194"
+      ],
+      "downloadUrl": "filters/warm_11.json"
+    },
+    {
+      "id": "warm_12",
+      "name": "قهوة محمصة",
+      "category": "دافئ",
+      "engineType": "colorMatrix",
+      "icon": "sunset",
+      "sizeKb": 1,
+      "previewColors": [
+        "#E6A15C",
+        "#B85D3B"
+      ],
+      "downloadUrl": "filters/warm_12.json"
+    },
+    {
+      "id": "warm_13",
+      "name": "شمس الصيف",
+      "category": "دافئ",
+      "engineType": "colorMatrix",
+      "icon": "sunset",
+      "sizeKb": 1,
+      "previewColors": [
+        "#FF5F6D",
+        "#FFC371"
+      ],
+      "downloadUrl": "filters/warm_13.json"
+    },
+    {
+      "id": "warm_14",
+      "name": "أفق برتقالي",
+      "category": "دافئ",
+      "engineType": "colorMatrix",
+      "icon": "sunset",
+      "sizeKb": 1,
+      "previewColors": [
+        "#F6D365",
+        "#FDA085"
+      ],
+      "downloadUrl": "filters/warm_14.json"
+    },
+    {
+      "id": "warm_15",
+      "name": "عنبري فاخر",
+      "category": "دافئ",
+      "engineType": "colorMatrix",
+      "icon": "sunset",
+      "sizeKb": 1,
+      "previewColors": [
+        "#FF7E5F",
+        "#FEB47B"
+      ],
+      "downloadUrl": "filters/warm_15.json"
+    },
+    {
+      "id": "warm_16",
+      "name": "توهج النار",
+      "category": "دافئ",
+      "engineType": "colorMatrix",
+      "icon": "sunset",
+      "sizeKb": 1,
+      "previewColors": [
+        "#F7B733",
+        "#FC4A1A"
+      ],
+      "downloadUrl": "filters/warm_16.json"
+    },
+    {
+      "id": "warm_17",
+      "name": "شروق دافئ",
+      "category": "دافئ",
+      "engineType": "colorMatrix",
+      "icon": "sunset",
+      "sizeKb": 1,
+      "previewColors": [
+        "#D1913C",
+        "#FFD194"
+      ],
+      "downloadUrl": "filters/warm_17.json"
+    },
+    {
+      "id": "warm_18",
+      "name": "قرفة وعسل",
+      "category": "دافئ",
+      "engineType": "colorMatrix",
+      "icon": "sunset",
+      "sizeKb": 1,
+      "previewColors": [
+        "#E6A15C",
+        "#B85D3B"
+      ],
+      "downloadUrl": "filters/warm_18.json"
+    },
+    {
+      "id": "warm_19",
+      "name": "مشمش ناعم",
+      "category": "دافئ",
+      "engineType": "colorMatrix",
+      "icon": "sunset",
+      "sizeKb": 1,
+      "previewColors": [
+        "#FF5F6D",
+        "#FFC371"
+      ],
+      "downloadUrl": "filters/warm_19.json"
+    },
+    {
+      "id": "warm_20",
+      "name": "ذهب عربي",
+      "category": "دافئ",
+      "engineType": "colorMatrix",
+      "icon": "sunset",
+      "sizeKb": 1,
+      "previewColors": [
+        "#F6D365",
+        "#FDA085"
+      ],
+      "downloadUrl": "filters/warm_20.json"
+    },
+    {
+      "id": "warm_21",
+      "name": "ظهيرة مشمسة",
+      "category": "دافئ",
+      "engineType": "colorMatrix",
+      "icon": "sunset",
+      "sizeKb": 1,
+      "previewColors": [
+        "#FF7E5F",
+        "#FEB47B"
+      ],
+      "downloadUrl": "filters/warm_21.json"
+    },
+    {
+      "id": "warm_22",
+      "name": "دفء الموقد",
+      "category": "دافئ",
+      "engineType": "colorMatrix",
+      "icon": "sunset",
+      "sizeKb": 1,
+      "previewColors": [
+        "#F7B733",
+        "#FC4A1A"
+      ],
+      "downloadUrl": "filters/warm_22.json"
+    },
+    {
+      "id": "warm_23",
+      "name": "غروب البحر",
+      "category": "دافئ",
+      "engineType": "colorMatrix",
+      "icon": "sunset",
+      "sizeKb": 1,
+      "previewColors": [
+        "#D1913C",
+        "#FFD194"
+      ],
+      "downloadUrl": "filters/warm_23.json"
+    },
+    {
+      "id": "warm_24",
+      "name": "ألوان الخريف",
+      "category": "دافئ",
+      "engineType": "colorMatrix",
+      "icon": "sunset",
+      "sizeKb": 1,
+      "previewColors": [
+        "#E6A15C",
+        "#B85D3B"
+      ],
+      "downloadUrl": "filters/warm_24.json"
+    },
+    {
+      "id": "warm_25",
+      "name": "كهرمان",
+      "category": "دافئ",
+      "engineType": "colorMatrix",
+      "icon": "sunset",
+      "sizeKb": 1,
+      "previewColors": [
+        "#FF5F6D",
+        "#FFC371"
+      ],
+      "downloadUrl": "filters/warm_25.json"
+    },
+    {
+      "id": "warm_26",
+      "name": "نسيم دافئ",
+      "category": "دافئ",
+      "engineType": "colorMatrix",
+      "icon": "sunset",
+      "sizeKb": 1,
+      "previewColors": [
+        "#F6D365",
+        "#FDA085"
+      ],
+      "downloadUrl": "filters/warm_26.json"
+    },
+    {
+      "id": "warm_27",
+      "name": "شمس الرياض",
+      "category": "دافئ",
+      "engineType": "colorMatrix",
+      "icon": "sunset",
+      "sizeKb": 1,
+      "previewColors": [
+        "#FF7E5F",
+        "#FEB47B"
+      ],
+      "downloadUrl": "filters/warm_27.json"
+    },
+    {
+      "id": "warm_28",
+      "name": "ساعة الذهب",
+      "category": "دافئ",
+      "engineType": "colorMatrix",
+      "icon": "sunset",
+      "sizeKb": 1,
+      "previewColors": [
+        "#F7B733",
+        "#FC4A1A"
+      ],
+      "downloadUrl": "filters/warm_28.json"
+    },
+    {
+      "id": "warm_29",
+      "name": "رحيق الشمس",
+      "category": "دافئ",
+      "engineType": "colorMatrix",
+      "icon": "sunset",
+      "sizeKb": 1,
+      "previewColors": [
+        "#D1913C",
+        "#FFD194"
+      ],
+      "downloadUrl": "filters/warm_29.json"
+    },
+    {
+      "id": "warm_30",
+      "name": "لمعة ذهبية",
+      "category": "دافئ",
+      "engineType": "colorMatrix",
+      "icon": "sunset",
+      "sizeKb": 1,
+      "previewColors": [
+        "#E6A15C",
+        "#B85D3B"
+      ],
+      "downloadUrl": "filters/warm_30.json"
+    },
+    {
+      "id": "cool_01",
+      "name": "نسيم ثلجي",
+      "category": "بارد",
+      "engineType": "colorMatrix",
+      "icon": "snowflake",
+      "sizeKb": 1,
+      "previewColors": [
+        "#74EBD5",
+        "#9FACE6"
+      ],
+      "downloadUrl": "filters/cool_01.json"
+    },
+    {
+      "id": "cool_02",
+      "name": "أخضر طبيعي",
+      "category": "بارد",
+      "engineType": "colorMatrix",
+      "icon": "snowflake",
+      "sizeKb": 1,
+      "previewColors": [
+        "#00B4DB",
+        "#0083B0"
+      ],
+      "downloadUrl": "filters/cool_02.json"
+    },
+    {
+      "id": "cool_03",
+      "name": "أزرق البحر",
+      "category": "بارد",
+      "engineType": "colorMatrix",
+      "icon": "snowflake",
+      "sizeKb": 1,
+      "previewColors": [
+        "#56CCF2",
+        "#2F80ED"
+      ],
+      "downloadUrl": "filters/cool_03.json"
+    },
+    {
+      "id": "cool_04",
+      "name": "سماء صافية",
+      "category": "بارد",
+      "engineType": "colorMatrix",
+      "icon": "snowflake",
+      "sizeKb": 1,
+      "previewColors": [
+        "#11998E",
+        "#38EF7D"
+      ],
+      "downloadUrl": "filters/cool_04.json"
+    },
+    {
+      "id": "cool_05",
+      "name": "غابة استوائية",
+      "category": "بارد",
+      "engineType": "colorMatrix",
+      "icon": "snowflake",
+      "sizeKb": 1,
+      "previewColors": [
+        "#43C6AC",
+        "#F8FFAE"
+      ],
+      "downloadUrl": "filters/cool_05.json"
+    },
+    {
+      "id": "cool_06",
+      "name": "شاطئ صيفي",
+      "category": "بارد",
+      "engineType": "colorMatrix",
+      "icon": "snowflake",
+      "sizeKb": 1,
+      "previewColors": [
+        "#8E9EAB",
+        "#EEF2F3"
+      ],
+      "downloadUrl": "filters/cool_06.json"
+    },
+    {
+      "id": "cool_07",
+      "name": "جبال الضباب",
+      "category": "بارد",
+      "engineType": "colorMatrix",
+      "icon": "snowflake",
+      "sizeKb": 1,
+      "previewColors": [
+        "#74EBD5",
+        "#9FACE6"
+      ],
+      "downloadUrl": "filters/cool_07.json"
+    },
+    {
+      "id": "cool_08",
+      "name": "جليد الشمال",
+      "category": "بارد",
+      "engineType": "colorMatrix",
+      "icon": "snowflake",
+      "sizeKb": 1,
+      "previewColors": [
+        "#00B4DB",
+        "#0083B0"
+      ],
+      "downloadUrl": "filters/cool_08.json"
+    },
+    {
+      "id": "cool_09",
+      "name": "ندى الشتاء",
+      "category": "بارد",
+      "engineType": "colorMatrix",
+      "icon": "snowflake",
+      "sizeKb": 1,
+      "previewColors": [
+        "#56CCF2",
+        "#2F80ED"
+      ],
+      "downloadUrl": "filters/cool_09.json"
+    },
+    {
+      "id": "cool_10",
+      "name": "محيط هادئ",
+      "category": "بارد",
+      "engineType": "colorMatrix",
+      "icon": "snowflake",
+      "sizeKb": 1,
+      "previewColors": [
+        "#11998E",
+        "#38EF7D"
+      ],
+      "downloadUrl": "filters/cool_10.json"
+    },
+    {
+      "id": "cool_11",
+      "name": "نعناع منعش",
+      "category": "بارد",
+      "engineType": "colorMatrix",
+      "icon": "snowflake",
+      "sizeKb": 1,
+      "previewColors": [
+        "#43C6AC",
+        "#F8FFAE"
+      ],
+      "downloadUrl": "filters/cool_11.json"
+    },
+    {
+      "id": "cool_12",
+      "name": "سحاب بارد",
+      "category": "بارد",
+      "engineType": "colorMatrix",
+      "icon": "snowflake",
+      "sizeKb": 1,
+      "previewColors": [
+        "#8E9EAB",
+        "#EEF2F3"
+      ],
+      "downloadUrl": "filters/cool_12.json"
+    },
+    {
+      "id": "cool_13",
+      "name": "مطر الشتاء",
+      "category": "بارد",
+      "engineType": "colorMatrix",
+      "icon": "snowflake",
+      "sizeKb": 1,
+      "previewColors": [
+        "#74EBD5",
+        "#9FACE6"
+      ],
+      "downloadUrl": "filters/cool_13.json"
+    },
+    {
+      "id": "cool_14",
+      "name": "بلور أزرق",
+      "category": "بارد",
+      "engineType": "colorMatrix",
+      "icon": "snowflake",
+      "sizeKb": 1,
+      "previewColors": [
+        "#00B4DB",
+        "#0083B0"
+      ],
+      "downloadUrl": "filters/cool_14.json"
+    },
+    {
+      "id": "cool_15",
+      "name": "فيروزي نقي",
+      "category": "بارد",
+      "engineType": "colorMatrix",
+      "icon": "snowflake",
+      "sizeKb": 1,
+      "previewColors": [
+        "#56CCF2",
+        "#2F80ED"
+      ],
+      "downloadUrl": "filters/cool_15.json"
+    },
+    {
+      "id": "cool_16",
+      "name": "نسيم الجبل",
+      "category": "بارد",
+      "engineType": "colorMatrix",
+      "icon": "snowflake",
+      "sizeKb": 1,
+      "previewColors": [
+        "#11998E",
+        "#38EF7D"
+      ],
+      "downloadUrl": "filters/cool_16.json"
+    },
+    {
+      "id": "cool_17",
+      "name": "بحيرة صافية",
+      "category": "بارد",
+      "engineType": "colorMatrix",
+      "icon": "snowflake",
+      "sizeKb": 1,
+      "previewColors": [
+        "#43C6AC",
+        "#F8FFAE"
+      ],
+      "downloadUrl": "filters/cool_17.json"
+    },
+    {
+      "id": "cool_18",
+      "name": "صباح بارد",
+      "category": "بارد",
+      "engineType": "colorMatrix",
+      "icon": "snowflake",
+      "sizeKb": 1,
+      "previewColors": [
+        "#8E9EAB",
+        "#EEF2F3"
+      ],
+      "downloadUrl": "filters/cool_18.json"
+    },
+    {
+      "id": "cool_19",
+      "name": "ثلج ناصع",
+      "category": "بارد",
+      "engineType": "colorMatrix",
+      "icon": "snowflake",
+      "sizeKb": 1,
+      "previewColors": [
+        "#74EBD5",
+        "#9FACE6"
+      ],
+      "downloadUrl": "filters/cool_19.json"
+    },
+    {
+      "id": "cool_20",
+      "name": "أزرق ملكي",
+      "category": "بارد",
+      "engineType": "colorMatrix",
+      "icon": "snowflake",
+      "sizeKb": 1,
+      "previewColors": [
+        "#00B4DB",
+        "#0083B0"
+      ],
+      "downloadUrl": "filters/cool_20.json"
+    },
+    {
+      "id": "cool_21",
+      "name": "هواء عليل",
+      "category": "بارد",
+      "engineType": "colorMatrix",
+      "icon": "snowflake",
+      "sizeKb": 1,
+      "previewColors": [
+        "#56CCF2",
+        "#2F80ED"
+      ],
+      "downloadUrl": "filters/cool_21.json"
+    },
+    {
+      "id": "cool_22",
+      "name": "مرجان أزرق",
+      "category": "بارد",
+      "engineType": "colorMatrix",
+      "icon": "snowflake",
+      "sizeKb": 1,
+      "previewColors": [
+        "#11998E",
+        "#38EF7D"
+      ],
+      "downloadUrl": "filters/cool_22.json"
+    },
+    {
+      "id": "cool_23",
+      "name": "سماء الشمال",
+      "category": "بارد",
+      "engineType": "colorMatrix",
+      "icon": "snowflake",
+      "sizeKb": 1,
+      "previewColors": [
+        "#43C6AC",
+        "#F8FFAE"
+      ],
+      "downloadUrl": "filters/cool_23.json"
+    },
+    {
+      "id": "cool_24",
+      "name": "نضارة الغابة",
+      "category": "بارد",
+      "engineType": "colorMatrix",
+      "icon": "snowflake",
+      "sizeKb": 1,
+      "previewColors": [
+        "#8E9EAB",
+        "#EEF2F3"
+      ],
+      "downloadUrl": "filters/cool_24.json"
+    },
+    {
+      "id": "cool_25",
+      "name": "ماء الكريستال",
+      "category": "بارد",
+      "engineType": "colorMatrix",
+      "icon": "snowflake",
+      "sizeKb": 1,
+      "previewColors": [
+        "#74EBD5",
+        "#9FACE6"
+      ],
+      "downloadUrl": "filters/cool_25.json"
+    },
+    {
+      "id": "cool_26",
+      "name": "إشراقة باردة",
+      "category": "بارد",
+      "engineType": "colorMatrix",
+      "icon": "snowflake",
+      "sizeKb": 1,
+      "previewColors": [
+        "#00B4DB",
+        "#0083B0"
+      ],
+      "downloadUrl": "filters/cool_26.json"
+    },
+    {
+      "id": "cool_27",
+      "name": "زمردي فاخر",
+      "category": "بارد",
+      "engineType": "colorMatrix",
+      "icon": "snowflake",
+      "sizeKb": 1,
+      "previewColors": [
+        "#56CCF2",
+        "#2F80ED"
+      ],
+      "downloadUrl": "filters/cool_27.json"
+    },
+    {
+      "id": "cool_28",
+      "name": "نسيم البحر",
+      "category": "بارد",
+      "engineType": "colorMatrix",
+      "icon": "snowflake",
+      "sizeKb": 1,
+      "previewColors": [
+        "#11998E",
+        "#38EF7D"
+      ],
+      "downloadUrl": "filters/cool_28.json"
+    },
+    {
+      "id": "classic_01",
+      "name": "فيلم قديم",
+      "category": "كلاسيكي",
+      "engineType": "colorMatrix",
+      "icon": "film",
+      "sizeKb": 1,
+      "previewColors": [
+        "#D4A373",
+        "#6B4F4F"
+      ],
+      "downloadUrl": "filters/classic_01.json"
+    },
+    {
+      "id": "classic_02",
+      "name": "ريترو 1970",
+      "category": "كلاسيكي",
+      "engineType": "colorMatrix",
+      "icon": "film",
+      "sizeKb": 1,
+      "previewColors": [
+        "#E67E22",
+        "#8D6E63"
+      ],
+      "downloadUrl": "filters/classic_02.json"
+    },
+    {
+      "id": "classic_03",
+      "name": "بولارويد دافئ",
+      "category": "كلاسيكي",
+      "engineType": "colorMatrix",
+      "icon": "film",
+      "sizeKb": 1,
+      "previewColors": [
+        "#EAD9C3",
+        "#9E7B66"
+      ],
+      "downloadUrl": "filters/classic_03.json"
+    },
+    {
+      "id": "classic_04",
+      "name": "كوداك جولد",
+      "category": "كلاسيكي",
+      "engineType": "colorMatrix",
+      "icon": "film",
+      "sizeKb": 1,
+      "previewColors": [
+        "#C9A98D",
+        "#5A463B"
+      ],
+      "downloadUrl": "filters/classic_04.json"
+    },
+    {
+      "id": "classic_05",
+      "name": "فوجي كلاسيك",
+      "category": "كلاسيكي",
+      "engineType": "colorMatrix",
+      "icon": "film",
+      "sizeKb": 1,
+      "previewColors": [
+        "#B88B4A",
+        "#4A3728"
+      ],
+      "downloadUrl": "filters/classic_05.json"
+    },
+    {
+      "id": "classic_06",
+      "name": "ذكريات 1990",
+      "category": "كلاسيكي",
+      "engineType": "colorMatrix",
+      "icon": "film",
+      "sizeKb": 1,
+      "previewColors": [
+        "#DECBA4",
+        "#3E5151"
+      ],
+      "downloadUrl": "filters/classic_06.json"
+    },
+    {
+      "id": "classic_07",
+      "name": "ألبوم قديم",
+      "category": "كلاسيكي",
+      "engineType": "colorMatrix",
+      "icon": "film",
+      "sizeKb": 1,
+      "previewColors": [
+        "#D4A373",
+        "#6B4F4F"
+      ],
+      "downloadUrl": "filters/classic_07.json"
+    },
+    {
+      "id": "classic_08",
+      "name": "سيبيا ناعمة",
+      "category": "كلاسيكي",
+      "engineType": "colorMatrix",
+      "icon": "film",
+      "sizeKb": 1,
+      "previewColors": [
+        "#E67E22",
+        "#8D6E63"
+      ],
+      "downloadUrl": "filters/classic_08.json"
+    },
+    {
+      "id": "classic_09",
+      "name": "كاميرا فورية",
+      "category": "كلاسيكي",
+      "engineType": "colorMatrix",
+      "icon": "film",
+      "sizeKb": 1,
+      "previewColors": [
+        "#EAD9C3",
+        "#9E7B66"
+      ],
+      "downloadUrl": "filters/classic_09.json"
+    },
+    {
+      "id": "classic_10",
+      "name": "تراث دافئ",
+      "category": "كلاسيكي",
+      "engineType": "colorMatrix",
+      "icon": "film",
+      "sizeKb": 1,
+      "previewColors": [
+        "#C9A98D",
+        "#5A463B"
+      ],
+      "downloadUrl": "filters/classic_10.json"
+    },
+    {
+      "id": "classic_11",
+      "name": "ورق عتيق",
+      "category": "كلاسيكي",
+      "engineType": "colorMatrix",
+      "icon": "film",
+      "sizeKb": 1,
+      "previewColors": [
+        "#B88B4A",
+        "#4A3728"
+      ],
+      "downloadUrl": "filters/classic_11.json"
+    },
+    {
+      "id": "classic_12",
+      "name": "زمن جميل",
+      "category": "كلاسيكي",
+      "engineType": "colorMatrix",
+      "icon": "film",
+      "sizeKb": 1,
+      "previewColors": [
+        "#DECBA4",
+        "#3E5151"
+      ],
+      "downloadUrl": "filters/classic_12.json"
+    },
+    {
+      "id": "classic_13",
+      "name": "أثر الماضي",
+      "category": "كلاسيكي",
+      "engineType": "colorMatrix",
+      "icon": "film",
+      "sizeKb": 1,
+      "previewColors": [
+        "#D4A373",
+        "#6B4F4F"
+      ],
+      "downloadUrl": "filters/classic_13.json"
+    },
+    {
+      "id": "classic_14",
+      "name": "لمسة الثمانينات",
+      "category": "كلاسيكي",
+      "engineType": "colorMatrix",
+      "icon": "film",
+      "sizeKb": 1,
+      "previewColors": [
+        "#E67E22",
+        "#8D6E63"
+      ],
+      "downloadUrl": "filters/classic_14.json"
+    },
+    {
+      "id": "classic_15",
+      "name": "بني كلاسيكي",
+      "category": "كلاسيكي",
+      "engineType": "colorMatrix",
+      "icon": "film",
+      "sizeKb": 1,
+      "previewColors": [
+        "#EAD9C3",
+        "#9E7B66"
+      ],
+      "downloadUrl": "filters/classic_15.json"
+    },
+    {
+      "id": "classic_16",
+      "name": "فيلم أبيض",
+      "category": "كلاسيكي",
+      "engineType": "colorMatrix",
+      "icon": "film",
+      "sizeKb": 1,
+      "previewColors": [
+        "#C9A98D",
+        "#5A463B"
+      ],
+      "downloadUrl": "filters/classic_16.json"
+    },
+    {
+      "id": "classic_17",
+      "name": "صورة تذكارية",
+      "category": "كلاسيكي",
+      "engineType": "colorMatrix",
+      "icon": "film",
+      "sizeKb": 1,
+      "previewColors": [
+        "#B88B4A",
+        "#4A3728"
+      ],
+      "downloadUrl": "filters/classic_17.json"
+    },
+    {
+      "id": "classic_18",
+      "name": "كلاسيك باريس",
+      "category": "كلاسيكي",
+      "engineType": "colorMatrix",
+      "icon": "film",
+      "sizeKb": 1,
+      "previewColors": [
+        "#DECBA4",
+        "#3E5151"
+      ],
+      "downloadUrl": "filters/classic_18.json"
+    },
+    {
+      "id": "classic_19",
+      "name": "نوستالجيا",
+      "category": "كلاسيكي",
+      "engineType": "colorMatrix",
+      "icon": "film",
+      "sizeKb": 1,
+      "previewColors": [
+        "#D4A373",
+        "#6B4F4F"
+      ],
+      "downloadUrl": "filters/classic_19.json"
+    },
+    {
+      "id": "classic_20",
+      "name": "إطار قديم",
+      "category": "كلاسيكي",
+      "engineType": "colorMatrix",
+      "icon": "film",
+      "sizeKb": 1,
+      "previewColors": [
+        "#E67E22",
+        "#8D6E63"
+      ],
+      "downloadUrl": "filters/classic_20.json"
+    },
+    {
+      "id": "classic_21",
+      "name": "مطبوعة فنية",
+      "category": "كلاسيكي",
+      "engineType": "colorMatrix",
+      "icon": "film",
+      "sizeKb": 1,
+      "previewColors": [
+        "#EAD9C3",
+        "#9E7B66"
+      ],
+      "downloadUrl": "filters/classic_21.json"
+    },
+    {
+      "id": "classic_22",
+      "name": "أصفر قديم",
+      "category": "كلاسيكي",
+      "engineType": "colorMatrix",
+      "icon": "film",
+      "sizeKb": 1,
+      "previewColors": [
+        "#C9A98D",
+        "#5A463B"
+      ],
+      "downloadUrl": "filters/classic_22.json"
+    },
+    {
+      "id": "classic_23",
+      "name": "ذكريات الصيف",
+      "category": "كلاسيكي",
+      "engineType": "colorMatrix",
+      "icon": "film",
+      "sizeKb": 1,
+      "previewColors": [
+        "#B88B4A",
+        "#4A3728"
+      ],
+      "downloadUrl": "filters/classic_23.json"
+    },
+    {
+      "id": "classic_24",
+      "name": "مقهى كلاسيك",
+      "category": "كلاسيكي",
+      "engineType": "colorMatrix",
+      "icon": "film",
+      "sizeKb": 1,
+      "previewColors": [
+        "#DECBA4",
+        "#3E5151"
+      ],
+      "downloadUrl": "filters/classic_24.json"
+    },
+    {
+      "id": "classic_25",
+      "name": "سحر الماضي",
+      "category": "كلاسيكي",
+      "engineType": "colorMatrix",
+      "icon": "film",
+      "sizeKb": 1,
+      "previewColors": [
+        "#D4A373",
+        "#6B4F4F"
+      ],
+      "downloadUrl": "filters/classic_25.json"
+    },
+    {
+      "id": "classic_26",
+      "name": "فيلم 16mm",
+      "category": "كلاسيكي",
+      "engineType": "colorMatrix",
+      "icon": "film",
+      "sizeKb": 1,
+      "previewColors": [
+        "#E67E22",
+        "#8D6E63"
+      ],
+      "downloadUrl": "filters/classic_26.json"
+    },
+    {
+      "id": "classic_27",
+      "name": "عتيق فاخر",
+      "category": "كلاسيكي",
+      "engineType": "colorMatrix",
+      "icon": "film",
+      "sizeKb": 1,
+      "previewColors": [
+        "#EAD9C3",
+        "#9E7B66"
+      ],
+      "downloadUrl": "filters/classic_27.json"
+    },
+    {
+      "id": "classic_28",
+      "name": "كلاسيك أصيل",
+      "category": "كلاسيكي",
+      "engineType": "colorMatrix",
+      "icon": "film",
+      "sizeKb": 1,
+      "previewColors": [
+        "#C9A98D",
+        "#5A463B"
+      ],
+      "downloadUrl": "filters/classic_28.json"
+    },
+    {
+      "id": "night_01",
+      "name": "نيون ليلي",
+      "category": "ليلي",
+      "engineType": "colorMatrix",
+      "icon": "bolt",
+      "sizeKb": 1,
+      "previewColors": [
+        "#F953C6",
+        "#00D2FF"
+      ],
+      "downloadUrl": "filters/night_01.json"
+    },
+    {
+      "id": "night_02",
+      "name": "سايبر أزرق",
+      "category": "ليلي",
+      "engineType": "colorMatrix",
+      "icon": "bolt",
+      "sizeKb": 1,
+      "previewColors": [
+        "#1A2980",
+        "#26D0CE"
+      ],
+      "downloadUrl": "filters/night_02.json"
+    },
+    {
+      "id": "night_03",
+      "name": "أضواء المدينة",
+      "category": "ليلي",
+      "engineType": "colorMatrix",
+      "icon": "bolt",
+      "sizeKb": 1,
+      "previewColors": [
+        "#FF6B6B",
+        "#4ECDC4"
+      ],
+      "downloadUrl": "filters/night_03.json"
+    },
+    {
+      "id": "night_04",
+      "name": "ليل بنفسجي",
+      "category": "ليلي",
+      "engineType": "colorMatrix",
+      "icon": "bolt",
+      "sizeKb": 1,
+      "previewColors": [
+        "#5C169B",
+        "#B06AB3"
+      ],
+      "downloadUrl": "filters/night_04.json"
+    },
+    {
+      "id": "night_05",
+      "name": "قمر فضي",
+      "category": "ليلي",
+      "engineType": "colorMatrix",
+      "icon": "bolt",
+      "sizeKb": 1,
+      "previewColors": [
+        "#2C3E50",
+        "#BDC3C7"
+      ],
+      "downloadUrl": "filters/night_05.json"
+    },
+    {
+      "id": "night_06",
+      "name": "جمر ليلي",
+      "category": "ليلي",
+      "engineType": "colorMatrix",
+      "icon": "bolt",
+      "sizeKb": 1,
+      "previewColors": [
+        "#8E0E00",
+        "#1F1C18"
+      ],
+      "downloadUrl": "filters/night_06.json"
+    },
+    {
+      "id": "night_07",
+      "name": "طوكيو ليلاً",
+      "category": "ليلي",
+      "engineType": "colorMatrix",
+      "icon": "bolt",
+      "sizeKb": 1,
+      "previewColors": [
+        "#F953C6",
+        "#00D2FF"
+      ],
+      "downloadUrl": "filters/night_07.json"
+    },
+    {
+      "id": "night_08",
+      "name": "سهر النجوم",
+      "category": "ليلي",
+      "engineType": "colorMatrix",
+      "icon": "bolt",
+      "sizeKb": 1,
+      "previewColors": [
+        "#1A2980",
+        "#26D0CE"
+      ],
+      "downloadUrl": "filters/night_08.json"
+    },
+    {
+      "id": "night_09",
+      "name": "نيون بنفسجي",
+      "category": "ليلي",
+      "engineType": "colorMatrix",
+      "icon": "bolt",
+      "sizeKb": 1,
+      "previewColors": [
+        "#FF6B6B",
+        "#4ECDC4"
+      ],
+      "downloadUrl": "filters/night_09.json"
+    },
+    {
+      "id": "night_10",
+      "name": "بريق الليل",
+      "category": "ليلي",
+      "engineType": "colorMatrix",
+      "icon": "bolt",
+      "sizeKb": 1,
+      "previewColors": [
+        "#5C169B",
+        "#B06AB3"
+      ],
+      "downloadUrl": "filters/night_10.json"
+    },
+    {
+      "id": "night_11",
+      "name": "ليلة هادئة",
+      "category": "ليلي",
+      "engineType": "colorMatrix",
+      "icon": "bolt",
+      "sizeKb": 1,
+      "previewColors": [
+        "#2C3E50",
+        "#BDC3C7"
+      ],
+      "downloadUrl": "filters/night_11.json"
+    },
+    {
+      "id": "night_12",
+      "name": "شفق قطبي",
+      "category": "ليلي",
+      "engineType": "colorMatrix",
+      "icon": "bolt",
+      "sizeKb": 1,
+      "previewColors": [
+        "#8E0E00",
+        "#1F1C18"
+      ],
+      "downloadUrl": "filters/night_12.json"
+    },
+    {
+      "id": "night_13",
+      "name": "إضاءة نادي",
+      "category": "ليلي",
+      "engineType": "colorMatrix",
+      "icon": "bolt",
+      "sizeKb": 1,
+      "previewColors": [
+        "#F953C6",
+        "#00D2FF"
+      ],
+      "downloadUrl": "filters/night_13.json"
+    },
+    {
+      "id": "night_14",
+      "name": "أزرق منتصف الليل",
+      "category": "ليلي",
+      "engineType": "colorMatrix",
+      "icon": "bolt",
+      "sizeKb": 1,
+      "previewColors": [
+        "#1A2980",
+        "#26D0CE"
+      ],
+      "downloadUrl": "filters/night_14.json"
+    },
+    {
+      "id": "night_15",
+      "name": "توهج ليزر",
+      "category": "ليلي",
+      "engineType": "colorMatrix",
+      "icon": "bolt",
+      "sizeKb": 1,
+      "previewColors": [
+        "#FF6B6B",
+        "#4ECDC4"
+      ],
+      "downloadUrl": "filters/night_15.json"
+    },
+    {
+      "id": "night_16",
+      "name": "شارع مضاء",
+      "category": "ليلي",
+      "engineType": "colorMatrix",
+      "icon": "bolt",
+      "sizeKb": 1,
+      "previewColors": [
+        "#5C169B",
+        "#B06AB3"
+      ],
+      "downloadUrl": "filters/night_16.json"
+    },
+    {
+      "id": "night_17",
+      "name": "سماء مرصعة",
+      "category": "ليلي",
+      "engineType": "colorMatrix",
+      "icon": "bolt",
+      "sizeKb": 1,
+      "previewColors": [
+        "#2C3E50",
+        "#BDC3C7"
+      ],
+      "downloadUrl": "filters/night_17.json"
+    },
+    {
+      "id": "night_18",
+      "name": "ظلام مخملي",
+      "category": "ليلي",
+      "engineType": "colorMatrix",
+      "icon": "bolt",
+      "sizeKb": 1,
+      "previewColors": [
+        "#8E0E00",
+        "#1F1C18"
+      ],
+      "downloadUrl": "filters/night_18.json"
+    },
+    {
+      "id": "night_19",
+      "name": "أرجواني فاخر",
+      "category": "ليلي",
+      "engineType": "colorMatrix",
+      "icon": "bolt",
+      "sizeKb": 1,
+      "previewColors": [
+        "#F953C6",
+        "#00D2FF"
+      ],
+      "downloadUrl": "filters/night_19.json"
+    },
+    {
+      "id": "night_20",
+      "name": "نيون وردي",
+      "category": "ليلي",
+      "engineType": "colorMatrix",
+      "icon": "bolt",
+      "sizeKb": 1,
+      "previewColors": [
+        "#1A2980",
+        "#26D0CE"
+      ],
+      "downloadUrl": "filters/night_20.json"
+    },
+    {
+      "id": "night_21",
+      "name": "ليالي الخليج",
+      "category": "ليلي",
+      "engineType": "colorMatrix",
+      "icon": "bolt",
+      "sizeKb": 1,
+      "previewColors": [
+        "#FF6B6B",
+        "#4ECDC4"
+      ],
+      "downloadUrl": "filters/night_21.json"
+    },
+    {
+      "id": "night_22",
+      "name": "مصابيح الدرب",
+      "category": "ليلي",
+      "engineType": "colorMatrix",
+      "icon": "bolt",
+      "sizeKb": 1,
+      "previewColors": [
+        "#5C169B",
+        "#B06AB3"
+      ],
+      "downloadUrl": "filters/night_22.json"
+    },
+    {
+      "id": "night_23",
+      "name": "سايبر بانك",
+      "category": "ليلي",
+      "engineType": "colorMatrix",
+      "icon": "bolt",
+      "sizeKb": 1,
+      "previewColors": [
+        "#2C3E50",
+        "#BDC3C7"
+      ],
+      "downloadUrl": "filters/night_23.json"
+    },
+    {
+      "id": "night_24",
+      "name": "نجمة الليل",
+      "category": "ليلي",
+      "engineType": "colorMatrix",
+      "icon": "bolt",
+      "sizeKb": 1,
+      "previewColors": [
+        "#8E0E00",
+        "#1F1C18"
+      ],
+      "downloadUrl": "filters/night_24.json"
+    },
+    {
+      "id": "night_25",
+      "name": "ليل ساحر",
+      "category": "ليلي",
+      "engineType": "colorMatrix",
+      "icon": "bolt",
+      "sizeKb": 1,
+      "previewColors": [
+        "#F953C6",
+        "#00D2FF"
+      ],
+      "downloadUrl": "filters/night_25.json"
+    },
+    {
+      "id": "night_26",
+      "name": "طاقة الليل",
+      "category": "ليلي",
+      "engineType": "colorMatrix",
+      "icon": "bolt",
+      "sizeKb": 1,
+      "previewColors": [
+        "#1A2980",
+        "#26D0CE"
+      ],
+      "downloadUrl": "filters/night_26.json"
+    },
+    {
+      "id": "night_27",
+      "name": "وميض النيون",
+      "category": "ليلي",
+      "engineType": "colorMatrix",
+      "icon": "bolt",
+      "sizeKb": 1,
+      "previewColors": [
+        "#FF6B6B",
+        "#4ECDC4"
+      ],
+      "downloadUrl": "filters/night_27.json"
+    },
+    {
+      "id": "night_28",
+      "name": "سكون الفجر",
+      "category": "ليلي",
+      "engineType": "colorMatrix",
+      "icon": "bolt",
+      "sizeKb": 1,
+      "previewColors": [
+        "#5C169B",
+        "#B06AB3"
+      ],
+      "downloadUrl": "filters/night_28.json"
+    },
+    {
+      "id": "mono_01",
+      "name": "نوار سينمائي",
+      "category": "أبيض وأسود",
+      "engineType": "colorMatrix",
+      "icon": "contrast",
+      "sizeKb": 1,
+      "previewColors": [
+        "#232526",
+        "#414345"
+      ],
+      "downloadUrl": "filters/mono_01.json"
+    },
+    {
+      "id": "mono_02",
+      "name": "أحادي ناعم",
+      "category": "أبيض وأسود",
+      "engineType": "colorMatrix",
+      "icon": "contrast",
+      "sizeKb": 1,
+      "previewColors": [
+        "#D7D2CC",
+        "#304352"
+      ],
+      "downloadUrl": "filters/mono_02.json"
+    },
+    {
+      "id": "mono_03",
+      "name": "تباين حاد",
+      "category": "أبيض وأسود",
+      "engineType": "colorMatrix",
+      "icon": "contrast",
+      "sizeKb": 1,
+      "previewColors": [
+        "#FFFFFF",
+        "#000000"
+      ],
+      "downloadUrl": "filters/mono_03.json"
+    },
+    {
+      "id": "mono_04",
+      "name": "حبر كلاسيكي",
+      "category": "أبيض وأسود",
+      "engineType": "colorMatrix",
+      "icon": "contrast",
+      "sizeKb": 1,
+      "previewColors": [
+        "#A8B2C1",
+        "#1F242D"
+      ],
+      "downloadUrl": "filters/mono_04.json"
+    },
+    {
+      "id": "mono_05",
+      "name": "فضي نقي",
+      "category": "أبيض وأسود",
+      "engineType": "colorMatrix",
+      "icon": "contrast",
+      "sizeKb": 1,
+      "previewColors": [
+        "#757F9A",
+        "#D7DDE8"
+      ],
+      "downloadUrl": "filters/mono_05.json"
+    },
+    {
+      "id": "mono_06",
+      "name": "رمادي مطفي",
+      "category": "أبيض وأسود",
+      "engineType": "colorMatrix",
+      "icon": "contrast",
+      "sizeKb": 1,
+      "previewColors": [
+        "#333333",
+        "#DD1818"
+      ],
+      "downloadUrl": "filters/mono_06.json"
+    },
+    {
+      "id": "mono_07",
+      "name": "بورتريه أبيض وأسود",
+      "category": "أبيض وأسود",
+      "engineType": "colorMatrix",
+      "icon": "contrast",
+      "sizeKb": 1,
+      "previewColors": [
+        "#232526",
+        "#414345"
+      ],
+      "downloadUrl": "filters/mono_07.json"
+    },
+    {
+      "id": "mono_08",
+      "name": "ظل ونور",
+      "category": "أبيض وأسود",
+      "engineType": "colorMatrix",
+      "icon": "contrast",
+      "sizeKb": 1,
+      "previewColors": [
+        "#D7D2CC",
+        "#304352"
+      ],
+      "downloadUrl": "filters/mono_08.json"
+    },
+    {
+      "id": "mono_09",
+      "name": "رصاصي فاخر",
+      "category": "أبيض وأسود",
+      "engineType": "colorMatrix",
+      "icon": "contrast",
+      "sizeKb": 1,
+      "previewColors": [
+        "#FFFFFF",
+        "#000000"
+      ],
+      "downloadUrl": "filters/mono_09.json"
+    },
+    {
+      "id": "mono_10",
+      "name": "فيلم صامت",
+      "category": "أبيض وأسود",
+      "engineType": "colorMatrix",
+      "icon": "contrast",
+      "sizeKb": 1,
+      "previewColors": [
+        "#A8B2C1",
+        "#1F242D"
+      ],
+      "downloadUrl": "filters/mono_10.json"
+    },
+    {
+      "id": "mono_11",
+      "name": "تباين مجلات",
+      "category": "أبيض وأسود",
+      "engineType": "colorMatrix",
+      "icon": "contrast",
+      "sizeKb": 1,
+      "previewColors": [
+        "#757F9A",
+        "#D7DDE8"
+      ],
+      "downloadUrl": "filters/mono_11.json"
+    },
+    {
+      "id": "mono_12",
+      "name": "فحم ناعم",
+      "category": "أبيض وأسود",
+      "engineType": "colorMatrix",
+      "icon": "contrast",
+      "sizeKb": 1,
+      "previewColors": [
+        "#333333",
+        "#DD1818"
+      ],
+      "downloadUrl": "filters/mono_12.json"
+    },
+    {
+      "id": "mono_13",
+      "name": "أسود ملكي",
+      "category": "أبيض وأسود",
+      "engineType": "colorMatrix",
+      "icon": "contrast",
+      "sizeKb": 1,
+      "previewColors": [
+        "#232526",
+        "#414345"
+      ],
+      "downloadUrl": "filters/mono_13.json"
+    },
+    {
+      "id": "mono_14",
+      "name": "أبيض ناصع",
+      "category": "أبيض وأسود",
+      "engineType": "colorMatrix",
+      "icon": "contrast",
+      "sizeKb": 1,
+      "previewColors": [
+        "#D7D2CC",
+        "#304352"
+      ],
+      "downloadUrl": "filters/mono_14.json"
+    },
+    {
+      "id": "mono_15",
+      "name": "لقطة فنية",
+      "category": "أبيض وأسود",
+      "engineType": "colorMatrix",
+      "icon": "contrast",
+      "sizeKb": 1,
+      "previewColors": [
+        "#FFFFFF",
+        "#000000"
+      ],
+      "downloadUrl": "filters/mono_15.json"
+    },
+    {
+      "id": "mono_16",
+      "name": "أحادي بارد",
+      "category": "أبيض وأسود",
+      "engineType": "colorMatrix",
+      "icon": "contrast",
+      "sizeKb": 1,
+      "previewColors": [
+        "#A8B2C1",
+        "#1F242D"
+      ],
+      "downloadUrl": "filters/mono_16.json"
+    },
+    {
+      "id": "mono_17",
+      "name": "أحادي دافئ",
+      "category": "أبيض وأسود",
+      "engineType": "colorMatrix",
+      "icon": "contrast",
+      "sizeKb": 1,
+      "previewColors": [
+        "#757F9A",
+        "#D7DDE8"
+      ],
+      "downloadUrl": "filters/mono_17.json"
+    },
+    {
+      "id": "mono_18",
+      "name": "كلاسيك نوار",
+      "category": "أبيض وأسود",
+      "engineType": "colorMatrix",
+      "icon": "contrast",
+      "sizeKb": 1,
+      "previewColors": [
+        "#333333",
+        "#DD1818"
+      ],
+      "downloadUrl": "filters/mono_18.json"
+    },
+    {
+      "id": "mono_19",
+      "name": "تدرج فضي",
+      "category": "أبيض وأسود",
+      "engineType": "colorMatrix",
+      "icon": "contrast",
+      "sizeKb": 1,
+      "previewColors": [
+        "#232526",
+        "#414345"
+      ],
+      "downloadUrl": "filters/mono_19.json"
+    },
+    {
+      "id": "mono_20",
+      "name": "ضوء القمر",
+      "category": "أبيض وأسود",
+      "engineType": "colorMatrix",
+      "icon": "contrast",
+      "sizeKb": 1,
+      "previewColors": [
+        "#D7D2CC",
+        "#304352"
+      ],
+      "downloadUrl": "filters/mono_20.json"
+    },
+    {
+      "id": "mono_21",
+      "name": "أحادي عميق",
+      "category": "أبيض وأسود",
+      "engineType": "colorMatrix",
+      "icon": "contrast",
+      "sizeKb": 1,
+      "previewColors": [
+        "#FFFFFF",
+        "#000000"
+      ],
+      "downloadUrl": "filters/mono_21.json"
+    },
+    {
+      "id": "mono_22",
+      "name": "لمسة الجريدة",
+      "category": "أبيض وأسود",
+      "engineType": "colorMatrix",
+      "icon": "contrast",
+      "sizeKb": 1,
+      "previewColors": [
+        "#A8B2C1",
+        "#1F242D"
+      ],
+      "downloadUrl": "filters/mono_22.json"
+    },
+    {
+      "id": "mono_23",
+      "name": "ظلال ناعمة",
+      "category": "أبيض وأسود",
+      "engineType": "colorMatrix",
+      "icon": "contrast",
+      "sizeKb": 1,
+      "previewColors": [
+        "#757F9A",
+        "#D7DDE8"
+      ],
+      "downloadUrl": "filters/mono_23.json"
+    },
+    {
+      "id": "mono_24",
+      "name": "عدسة أحادية",
+      "category": "أبيض وأسود",
+      "engineType": "colorMatrix",
+      "icon": "contrast",
+      "sizeKb": 1,
+      "previewColors": [
+        "#333333",
+        "#DD1818"
+      ],
+      "downloadUrl": "filters/mono_24.json"
+    },
+    {
+      "id": "mono_25",
+      "name": "تباين جريء",
+      "category": "أبيض وأسود",
+      "engineType": "colorMatrix",
+      "icon": "contrast",
+      "sizeKb": 1,
+      "previewColors": [
+        "#232526",
+        "#414345"
+      ],
+      "downloadUrl": "filters/mono_25.json"
+    },
+    {
+      "id": "mono_26",
+      "name": "فن الأحادي",
+      "category": "أبيض وأسود",
+      "engineType": "colorMatrix",
+      "icon": "contrast",
+      "sizeKb": 1,
+      "previewColors": [
+        "#D7D2CC",
+        "#304352"
+      ],
+      "downloadUrl": "filters/mono_26.json"
+    }
+  ]
 }

@@ -21,6 +21,7 @@ class MusicTrack {
     this.localPath,
     this.coverUrl,
     this.sizeKb,
+    this.deezerTrackId,
   });
 
   final String id;
@@ -33,11 +34,13 @@ class MusicTrack {
   final String? localPath;
   final String? coverUrl;
   final int? sizeKb;
+  final int? deezerTrackId;
 
   bool get isLocalFile => localPath != null && localPath!.isNotEmpty;
 
   MusicTrack copyWith({
     String? localPath,
+    String? remoteUrl,
     int? durationSeconds,
   }) {
     return MusicTrack(
@@ -47,10 +50,11 @@ class MusicTrack {
       source: source,
       durationSeconds: durationSeconds ?? this.durationSeconds,
       category: category,
-      remoteUrl: remoteUrl,
+      remoteUrl: remoteUrl ?? this.remoteUrl,
       localPath: localPath ?? this.localPath,
       coverUrl: coverUrl,
       sizeKb: sizeKb,
+      deezerTrackId: deezerTrackId,
     );
   }
 
@@ -59,12 +63,15 @@ class MusicTrack {
     required String baseCatalogUrl,
   }) {
     final rawUrl = (json['url'] ?? json['downloadUrl']) as String?;
+    final deezerId = (json['deezerTrackId'] as num?)?.toInt();
     return MusicTrack(
       id: json['id'] as String,
       title: (json['title'] ?? json['name'] ?? 'مقطع صوتي') as String,
       artist: (json['artist'] ?? 'مكتبة سناب نادين') as String,
       category: json['category'] as String?,
-      source: MusicSource.githubCloud,
+      source: deezerId != null
+          ? MusicSource.deezerSearch
+          : MusicSource.githubCloud,
       durationSeconds: (json['durationSeconds'] as num?)?.toInt() ?? 10,
       remoteUrl: CameraFilter.resolveUrl(
         rawUrl,
@@ -75,6 +82,7 @@ class MusicTrack {
         baseCatalogUrl: baseCatalogUrl,
       ),
       sizeKb: (json['sizeKb'] as num?)?.toInt(),
+      deezerTrackId: deezerId,
     );
   }
 
@@ -82,6 +90,7 @@ class MusicTrack {
   factory MusicTrack.fromDeezerJson(Map<String, dynamic> json) {
     final artistMap = json['artist'] as Map<String, dynamic>?;
     final albumMap = json['album'] as Map<String, dynamic>?;
+    final rawId = (json['id'] as num?)?.toInt();
     return MusicTrack(
       id: 'deezer_${json['id']}',
       title: (json['title_short'] ?? json['title'] ?? 'مقطع صوتي').toString(),
@@ -92,6 +101,7 @@ class MusicTrack {
       durationSeconds: 30,
       remoteUrl: (json['preview'] as String?)?.trim(),
       coverUrl: (albumMap?['cover_medium'] ?? albumMap?['cover'])?.toString(),
+      deezerTrackId: rawId,
     );
   }
 }

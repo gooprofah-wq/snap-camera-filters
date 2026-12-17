@@ -20,6 +20,7 @@ import '../services/snap_camera_kit_engine.dart';
 import '../services/sound_service.dart';
 import '../widgets/capture_button.dart';
 import '../widgets/filter_carousel.dart';
+import '../widgets/filter_catalog_sheet.dart';
 import '../widgets/permission_gate_view.dart';
 import '../widgets/quick_settings_sheet.dart';
 import '../widgets/top_controls_bar.dart';
@@ -676,6 +677,21 @@ class _CameraScreenState extends State<CameraScreen>
     if (msg != null) _showToast(msg);
   }
 
+  void _openFilterCatalog(CameraState cameraState) {
+    HapticFeedback.selectionClick();
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => FilterCatalogSheet(
+        filterEngine: widget.filterEngine,
+        activeFilterId: widget.filterEngine.activeFilter.id,
+        onSelectFilter: (filter) =>
+            _handleColorFilterSelected(cameraState, filter),
+      ),
+    );
+  }
+
   void _openQuickSettings() {
     showModalBottomSheet<void>(
       context: context,
@@ -1007,12 +1023,56 @@ class _CameraScreenState extends State<CameraScreen>
                         duration: const Duration(milliseconds: 180),
                         child: IgnorePointer(
                           ignoring: _isRecordingVideo,
-                          child: FilterCarousel(
-                            filters: widget.filterEngine.filters,
-                            activeFilterId:
-                                widget.filterEngine.activeFilter.id,
-                            onSelectFilter: (filter) =>
-                                _handleColorFilterSelected(cameraState, filter),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              GestureDetector(
+                                onTap: () => _openFilterCatalog(cameraState),
+                                child: Container(
+                                  margin: const EdgeInsets.only(bottom: 8),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 14,
+                                    vertical: 5,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: Colors.black.withValues(alpha: 0.55),
+                                    borderRadius: BorderRadius.circular(18),
+                                    border: Border.all(
+                                      color: Colors.white24,
+                                    ),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Icon(
+                                        Icons.grid_view_rounded,
+                                        color: AppTheme.snapYellow,
+                                        size: 14,
+                                      ),
+                                      const SizedBox(width: 6),
+                                      Text(
+                                        'تصفح وبحث الفلاتر (${widget.filterEngine.filters.length})',
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 11.5,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              FilterCarousel(
+                                filters: widget.filterEngine.filters,
+                                activeFilterId:
+                                    widget.filterEngine.activeFilter.id,
+                                onSelectFilter: (filter) =>
+                                    _handleColorFilterSelected(
+                                  cameraState,
+                                  filter,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ),

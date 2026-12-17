@@ -60,17 +60,19 @@ void main() {
     );
   });
 
-  test('GitHub filters.json catalog contains 35 valid cloud filters with 20-value matrices', () {
+  test('GitHub filters.json catalog contains 200 valid categorized cloud filters', () {
     final catalogFile = File('filters.json');
     expect(catalogFile.existsSync(), isTrue);
 
     final decoded = jsonDecode(catalogFile.readAsStringSync()) as Map<String, dynamic>;
     final entries = decoded['filters'] as List<dynamic>;
-    expect(entries.length, 35);
+    expect(entries.length, 200);
 
     for (final raw in entries) {
       final entry = raw as Map<String, dynamic>;
       final id = entry['id'] as String;
+      final category = entry['category'] as String?;
+      expect(category, isNotNull);
       final relPath = entry['downloadUrl'] as String;
       final payloadFile = File(relPath);
       expect(payloadFile.existsSync(), isTrue, reason: 'Missing $relPath');
@@ -81,21 +83,30 @@ void main() {
     }
   });
 
-  test('GitHub sounds.json catalog contains 50 valid MP3 tracks and parses Deezer tracks', () {
+  test('GitHub sounds.json catalog contains 100 tracks (50 GitHub MP3 + 50 Deezer trending)', () {
     final soundsFile = File('sounds.json');
     expect(soundsFile.existsSync(), isTrue);
 
     final decoded = jsonDecode(soundsFile.readAsStringSync()) as Map<String, dynamic>;
     final sounds = decoded['sounds'] as List<dynamic>;
-    expect(sounds.length, 50);
+    expect(sounds.length, 100);
 
+    var localMp3Count = 0;
+    var deezerCount = 0;
     for (final raw in sounds) {
       final entry = raw as Map<String, dynamic>;
-      final id = entry['id'] as String;
-      final mp3File = File('sounds/$id.mp3');
-      expect(mp3File.existsSync(), isTrue, reason: 'Missing sounds/$id.mp3');
-      expect(mp3File.lengthSync(), greaterThan(10000));
+      if (entry['deezerTrackId'] != null) {
+        deezerCount++;
+      } else {
+        final id = entry['id'] as String;
+        final mp3File = File('sounds/$id.mp3');
+        expect(mp3File.existsSync(), isTrue, reason: 'Missing sounds/$id.mp3');
+        expect(mp3File.lengthSync(), greaterThan(10000));
+        localMp3Count++;
+      }
     }
+    expect(localMp3Count, 50);
+    expect(deezerCount, 50);
 
     final deezerTrack = MusicTrack.fromDeezerJson({
       'id': 98765,

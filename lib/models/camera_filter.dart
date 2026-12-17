@@ -32,6 +32,7 @@ class CameraFilter {
     required this.source,
     required this.previewColors,
     required this.iconName,
+    this.category = 'مدمجة',
     this.iconUrl,
     this.localIconPath,
     this.engineType = FilterEngineType.colorMatrix,
@@ -48,6 +49,7 @@ class CameraFilter {
 
   final String id;
   final String name;
+  final String category;
   final FilterSource source;
   final FilterEngineType engineType;
 
@@ -109,6 +111,7 @@ class CameraFilter {
   CameraFilter copyWith({
     String? id,
     String? name,
+    String? category,
     FilterSource? source,
     FilterEngineType? engineType,
     List<Color>? previewColors,
@@ -128,6 +131,7 @@ class CameraFilter {
     return CameraFilter(
       id: id ?? this.id,
       name: name ?? this.name,
+      category: category ?? this.category,
       source: source ?? this.source,
       engineType: engineType ?? this.engineType,
       previewColors: previewColors ?? this.previewColors,
@@ -192,6 +196,7 @@ class CameraFilter {
     return CameraFilter(
       id: json['id'] as String,
       name: json['name'] as String,
+      category: (json['category'] as String?) ?? 'سحابي',
       source: FilterSource.cloud,
       engineType: engineType,
       previewColors: rawColors.length >= 2

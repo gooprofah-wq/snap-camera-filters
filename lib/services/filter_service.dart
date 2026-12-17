@@ -461,6 +461,7 @@ class FilterService extends FilterEngine {
         _filters[i] = CameraFilter(
           id: f.id,
           name: f.name,
+          category: f.category,
           source: f.source,
           engineType: f.engineType,
           previewColors: f.previewColors,
