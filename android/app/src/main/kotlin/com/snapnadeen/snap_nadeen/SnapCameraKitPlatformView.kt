@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.Color
+import android.graphics.SurfaceTexture
 import android.media.MediaRecorder
 import android.os.Build
 import android.os.Handler
@@ -18,10 +19,13 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleOwner
 import com.snap.camerakit.ImageProcessor
 import com.snap.camerakit.Session
-import com.snap.camerakit.connectOutput
+import com.snap.camerakit.invoke
 import com.snap.camerakit.lenses.LensesComponent
+import com.snap.camerakit.lenses.apply
+import com.snap.camerakit.lenses.clear
+import com.snap.camerakit.lenses.get
+import com.snap.camerakit.lenses.observe
 import com.snap.camerakit.lenses.whenHasSome
-import com.snap.camerakit.outputFrom
 import com.snap.camerakit.support.camerax.CameraXImageProcessorSource
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodCall
@@ -142,7 +146,7 @@ class SnapCameraKitPlatformView(
             }
             cameraKitSession = session
 
-            previewConnection = session.processor.connectOutput(textureView)
+            attachTexturePreview(session)
             source.startPreview(facingFront)
 
             if (lensGroupId.isNotEmpty()) {
@@ -155,6 +159,45 @@ class SnapCameraKitPlatformView(
                 "onError",
                 mapOf("message" to (e.message ?: "Failed to initialize Snap Camera Kit"))
             )
+        }
+    }
+
+    private fun attachTexturePreview(session: Session) {
+        fun connect(surfaceTexture: SurfaceTexture) {
+            previewConnection?.close()
+            val output = ImageProcessor.Output(
+                surfaceTexture = surfaceTexture,
+                purpose = ImageProcessor.Output.Purpose.PREVIEW
+            )
+            previewConnection = session.processor.connectOutput(output)
+        }
+
+        if (textureView.isAvailable) {
+            textureView.surfaceTexture?.let { connect(it) }
+        }
+
+        textureView.surfaceTextureListener = object : TextureView.SurfaceTextureListener {
+            override fun onSurfaceTextureAvailable(
+                surface: SurfaceTexture,
+                width: Int,
+                height: Int
+            ) {
+                connect(surface)
+            }
+
+            override fun onSurfaceTextureSizeChanged(
+                surface: SurfaceTexture,
+                width: Int,
+                height: Int
+            ) = Unit
+
+            override fun onSurfaceTextureDestroyed(surface: SurfaceTexture): Boolean {
+                previewConnection?.close()
+                previewConnection = null
+                return true
+            }
+
+            override fun onSurfaceTextureUpdated(surface: SurfaceTexture) = Unit
         }
     }
 
@@ -384,7 +427,7 @@ class SnapCameraKitPlatformView(
                 recorder.setVideoSize(width, height)
                 recorder.prepare()
 
-                val output = outputFrom(
+                val output = ImageProcessor.Output(
                     surface = recorder.surface,
                     purpose = ImageProcessor.Output.Purpose.RECORDING
                 )
