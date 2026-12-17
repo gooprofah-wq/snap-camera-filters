@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'core/app_constants.dart';
 import 'core/app_theme.dart';
 import 'screens/camera_screen.dart';
+import 'services/ar_sticker_service.dart';
 import 'services/device_control_service.dart';
 import 'services/filter_service.dart';
 import 'services/media_storage_service.dart';
@@ -32,11 +33,13 @@ Future<void> main() async {
   );
 
   final filterService = FilterService();
+  final arStickerService = ArStickerService();
   final soundService = SoundService();
   final memoriesService = MemoriesService();
   final musicService = MusicService();
   await Future.wait([
     filterService.initialize(),
+    arStickerService.initialize(),
     soundService.initialize(),
     memoriesService.loadMemories(),
   ]);
@@ -46,6 +49,7 @@ Future<void> main() async {
   runApp(
     SnapNadeenApp(
       filterService: filterService,
+      arStickerService: arStickerService,
       snapCameraKitEngine: snapCameraKitEngine,
       soundService: soundService,
       memoriesService: memoriesService,
@@ -61,6 +65,7 @@ class SnapNadeenApp extends StatelessWidget {
   const SnapNadeenApp({
     super.key,
     required this.filterService,
+    required this.arStickerService,
     required this.snapCameraKitEngine,
     required this.soundService,
     required this.memoriesService,
@@ -71,6 +76,7 @@ class SnapNadeenApp extends StatelessWidget {
   });
 
   final FilterService filterService;
+  final ArStickerService arStickerService;
   final SnapCameraKitEngine snapCameraKitEngine;
   final SoundService soundService;
   final MemoriesService memoriesService;
@@ -93,6 +99,7 @@ class SnapNadeenApp extends StatelessWidget {
       },
       home: CameraScreen(
         filterEngine: filterService,
+        arStickerService: arStickerService,
         snapCameraKitEngine: snapCameraKitEngine,
         soundService: soundService,
         memoriesService: memoriesService,

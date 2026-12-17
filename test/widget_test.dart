@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:snap_nadeen/core/filter_presets.dart';
+import 'package:snap_nadeen/models/ar_sticker_filter.dart';
 import 'package:snap_nadeen/models/camera_filter.dart';
 import 'package:snap_nadeen/models/music_track.dart';
 
@@ -118,5 +119,28 @@ void main() {
     expect(deezerTrack.source, MusicSource.deezerSearch);
     expect(deezerTrack.durationSeconds, 30);
     expect(deezerTrack.remoteUrl, 'https://cdnt-preview.dzcdn.net/sample.mp3');
+  });
+
+  test('GitHub ar_filters.json catalog contains 15 valid animal & accessory stickers', () {
+    final arFile = File('ar_filters.json');
+    expect(arFile.existsSync(), isTrue);
+
+    final decoded = jsonDecode(arFile.readAsStringSync()) as Map<String, dynamic>;
+    final baseUrl = decoded['baseUrl'] as String;
+    final items = decoded['filters'] as List<dynamic>;
+    expect(items.length, 15);
+
+    for (final raw in items) {
+      final entry = raw as Map<String, dynamic>;
+      final relPath = entry['imagePath'] as String;
+      final pngFile = File(relPath);
+      expect(pngFile.existsSync(), isTrue, reason: 'Missing $relPath');
+      expect(pngFile.lengthSync(), greaterThan(5000));
+
+      final model = ArStickerFilter.fromJson(entry, baseUrl: baseUrl);
+      expect(model.id, isNotEmpty);
+      expect(model.name, isNotEmpty);
+      expect(model.imageUrl.startsWith('https://raw.githubusercontent.com/'), isTrue);
+    }
   });
 }

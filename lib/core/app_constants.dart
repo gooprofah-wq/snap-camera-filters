@@ -21,6 +21,10 @@ abstract final class AppConstants {
   static const String githubSoundsCatalogUrl =
       'https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/sounds.json';
 
+  /// Live GitHub Raw JSON catalog URL for the 15 Animal & Accessory AR face stickers.
+  static const String githubArFiltersCatalogUrl =
+      'https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/ar_filters.json';
+
   /// Free Deezer Public Search API endpoint (no API key required; 30s MP3 previews).
   static const String deezerSearchApiUrl = 'https://api.deezer.com/search';
 
@@ -52,6 +56,9 @@ abstract final class AppConstants {
   /// Directory name inside `getApplicationDocumentsDirectory()` for cached cloud MP3 sounds.
   static const String soundsCacheDirName = 'cloud_sounds_cache';
 
+  /// Directory name inside `getApplicationDocumentsDirectory()` for cached AR sticker PNGs.
+  static const String arStickersCacheDirName = 'cloud_ar_stickers_cache';
+
   /// Maximum video recording duration for a single long-press snap.
   static const Duration maxVideoDuration = Duration(seconds: 60);
 
@@ -59,6 +66,7 @@ abstract final class AppConstants {
   static const String prefDownloadedFiltersKey = 'downloaded_cloud_filter_ids';
   static const String prefCachedCatalogJsonKey = 'cached_cloud_catalog_json';
   static const String prefCachedSoundsJsonKey = 'cached_cloud_sounds_json';
+  static const String prefCachedArFiltersJsonKey = 'cached_cloud_ar_filters_json';
   static const String prefCustomCatalogUrlKey = 'custom_cloud_catalog_url';
   static const String prefLastSelectedFilterIdKey = 'last_selected_filter_id';
   static const String prefSoundEffectsEnabledKey = 'sound_effects_enabled';

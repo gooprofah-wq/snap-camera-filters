@@ -4,21 +4,24 @@ import android.app.Activity
 import android.content.Context
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Canvas
 import android.graphics.Color
-import android.graphics.SurfaceTexture
+import android.graphics.ColorMatrix
+import android.graphics.ColorMatrixColorFilter
+import android.graphics.Paint
+import android.graphics.RectF
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
-import android.view.TextureView
 import android.view.View
 import android.view.ViewGroup
+import android.view.ViewStub
 import android.widget.FrameLayout
-import androidx.camera.lifecycle.ProcessCameraProvider
-import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleOwner
-import com.snap.camerakit.ImageProcessor
 import com.snap.camerakit.Session
+import com.snap.camerakit.configureLenses
 import com.snap.camerakit.invoke
 import com.snap.camerakit.lenses.LensesComponent
 import com.snap.camerakit.lenses.apply
@@ -57,13 +60,15 @@ class SnapCameraKitViewFactory(
 }
 
 /**
- * Native Android Snap Camera Kit PlatformView built specifically for Flutter Hybrid Composition.
+ * Unified single-camera PlatformView powered by Snap Camera Kit (`attachTo(viewStub)`).
  *
- * - Uses [TextureView] + [TextureView.SurfaceTextureListener] +
- *   `ImageProcessor.Output(surfaceTexture, PREVIEW)` which renders reliably inside
- *   Flutter's view hierarchy without `SurfaceView` z-order black-screen issues.
- * - Uses [MainActivity] (`FlutterFragmentActivity`) as the real [LifecycleOwner] for CameraX.
- * - Supports live Staging / Production token switching and streams live diagnostics to Flutter.
+ * - Uses Snap's official `attachTo(viewStub, withSafeRenderArea = false)` which inflates
+ *   Snap's internal `TextureView`, EGL OpenGL context, orientation scaler, and AR touch layer.
+ * - Disables Snap's default carousel (`configureCarousel { enabled = false }`) so our
+ *   Arabic Flutter UI drives both Snap AR Lenses and the 200+ Color Filters seamlessly.
+ * - Applies any 20-value 4x5 RGBA color matrix directly on the GPU via
+ *   `rootContainer.setLayerType(LAYER_TYPE_HARDWARE, Paint)` AND bakes it into captured
+ *   photos — without ever closing or switching cameras!
  */
 class SnapCameraKitPlatformView(
     private val activity: Activity,
@@ -90,7 +95,7 @@ class SnapCameraKitPlatformView(
         )
     }
 
-    private val textureView: TextureView = TextureView(activity).apply {
+    private val cameraKitViewStub: ViewStub = ViewStub(activity).apply {
         layoutParams = FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT,
             FrameLayout.LayoutParams.MATCH_PARENT
@@ -99,14 +104,17 @@ class SnapCameraKitPlatformView(
 
     private var imageProcessorSource: CameraXImageProcessorSource? = null
     private var cameraKitSession: Session? = null
-    private var previewConnection: Closeable? = null
     private var lensesSubscription: Closeable? = null
     private var videoRecordingCloseable: Closeable? = null
+    private var flashCloseable: Closeable? = null
 
     private var pendingStopVideoResult: MethodChannel.Result? = null
     private var isRecording = false
     private var isDisposed = false
     private var lastZoomRatio = 1.0f
+
+    @Volatile
+    private var activeColorMatrix: FloatArray? = null
 
     private var facingFront = (creationParams?.get("facingFront") as? Boolean) ?: true
     private var useProductionToken = (creationParams?.get("useProductionToken") as? Boolean) ?: false
@@ -123,9 +131,10 @@ class SnapCameraKitPlatformView(
     private var loadedLenses: List<LensesComponent.Lens> = emptyList()
 
     init {
-        rootContainer.addView(textureView)
+        rootContainer.addView(cameraKitViewStub)
         methodChannel.setMethodCallHandler(this)
-        setupTextureAndInitialize()
+        // Post initialization slightly after ViewStub is attached to the parent window.
+        mainHandler.post { initializeSession() }
     }
 
     private fun tokenModeLabel(): String = if (useProductionToken) "Production" else "Staging"
@@ -169,62 +178,6 @@ class SnapCameraKitPlatformView(
         }
     }
 
-    private fun setupTextureAndInitialize() {
-        diagSessionState = "Binding TextureView..."
-        pushDiagnostics()
-
-        textureView.surfaceTextureListener = object : TextureView.SurfaceTextureListener {
-            override fun onSurfaceTextureAvailable(
-                surface: SurfaceTexture,
-                width: Int,
-                height: Int
-            ) {
-                if (isDisposed) return
-                connectPreviewTextureAndStart(surface)
-            }
-
-            override fun onSurfaceTextureSizeChanged(
-                surface: SurfaceTexture,
-                width: Int,
-                height: Int
-            ) = Unit
-
-            override fun onSurfaceTextureDestroyed(surface: SurfaceTexture): Boolean {
-                try {
-                    previewConnection?.close()
-                } catch (_: Throwable) {
-                }
-                previewConnection = null
-                try {
-                    imageProcessorSource?.stopPreview()
-                } catch (_: Throwable) {
-                }
-                return true
-            }
-
-            override fun onSurfaceTextureUpdated(surface: SurfaceTexture) = Unit
-        }
-
-        // Release any lingering CameraX provider left by CameraAwesome before binding Snap Camera Kit.
-        try {
-            val providerFuture = ProcessCameraProvider.getInstance(activity)
-            providerFuture.addListener(
-                {
-                    if (isDisposed) return@addListener
-                    try {
-                        providerFuture.get().unbindAll()
-                    } catch (e: Throwable) {
-                        Log.w(TAG, "unbindAll warning: ${e.message}")
-                    }
-                    initializeSession()
-                },
-                ContextCompat.getMainExecutor(activity)
-            )
-        } catch (_: Throwable) {
-            initializeSession()
-        }
-    }
-
     private fun initializeSession() {
         if (isDisposed || cameraKitSession != null) return
 
@@ -238,7 +191,7 @@ class SnapCameraKitPlatformView(
         val appId = resolveMetaOrParam(null, null, "com.snap.camerakit.app.id")
 
         if (apiToken.isEmpty()) {
-            diagSessionState = "Error: Missing API Token"
+            diagSessionState = "Error: Missing Token"
             pushDiagnostics("مفتاح Snap Camera Kit ($tokenMetaKey) غير موجود في local.properties")
             return
         }
@@ -256,6 +209,12 @@ class SnapCameraKitPlatformView(
                     applicationId(appId)
                 }
                 imageProcessorSource(source)
+                attachTo(cameraKitViewStub, false)
+                configureLenses {
+                    configureCarousel { config ->
+                        config.enabled = false
+                    }
+                }
                 handleErrorsWith { error ->
                     val errText = error.localizedMessage ?: error.message ?: error.javaClass.simpleName
                     Log.e(TAG, "Snap Camera Kit Session error: $errText", error)
@@ -268,9 +227,15 @@ class SnapCameraKitPlatformView(
             diagSessionState = "Session Ready"
             pushDiagnostics()
 
-            // If TextureView already has a SurfaceTexture, connect & start immediately.
-            if (textureView.isAvailable) {
-                textureView.surfaceTexture?.let { connectPreviewTextureAndStart(it) }
+            source.startPreview(facingFront) { started ->
+                if (isDisposed) return@startPreview
+                if (started) {
+                    diagSessionState = "Session Ready (Live)"
+                    pushDiagnostics()
+                } else {
+                    diagSessionState = "Preview Failed"
+                    pushDiagnostics("startPreview() returned false — تحقق من صلاحية الكاميرا")
+                }
             }
 
             if (lensGroupId.isNotEmpty()) {
@@ -293,36 +258,6 @@ class SnapCameraKitPlatformView(
             Log.e(TAG, "Failed to initialize Snap Camera Kit: $msg", e)
             diagSessionState = "Init Error"
             pushDiagnostics("Session Init Error: $msg")
-        }
-    }
-
-    private fun connectPreviewTextureAndStart(surfaceTexture: SurfaceTexture) {
-        val session = cameraKitSession ?: return
-        val source = imageProcessorSource ?: return
-
-        try {
-            previewConnection?.close()
-            val output = ImageProcessor.Output(
-                surfaceTexture = surfaceTexture,
-                purpose = ImageProcessor.Output.Purpose.PREVIEW
-            )
-            previewConnection = session.processor.connectOutput(output)
-
-            source.startPreview(facingFront) { started ->
-                if (isDisposed) return@startPreview
-                if (started) {
-                    diagSessionState = "Session Ready (Live)"
-                    pushDiagnostics()
-                } else {
-                    diagSessionState = "Preview Failed"
-                    pushDiagnostics("startPreview() returned false — تحقق من صلاحية الكاميرا")
-                }
-            }
-        } catch (e: Throwable) {
-            val msg = e.localizedMessage ?: e.message ?: "Texture preview error"
-            Log.e(TAG, "connectPreviewTextureAndStart failed: $msg", e)
-            diagSessionState = "Preview Error"
-            pushDiagnostics("Preview Error: $msg")
         }
     }
 
@@ -360,6 +295,20 @@ class SnapCameraKitPlatformView(
                 pushDiagnostics(
                     "0 عدسات في المجموعة. تأكد من تفعيل ${activity.packageName} و ${tokenModeLabel()} في بوابة Snap."
                 )
+            }
+        }
+    }
+
+    private fun applyColorMatrixToView(matrixValues: FloatArray?) {
+        activeColorMatrix = matrixValues
+        mainHandler.post {
+            if (matrixValues == null || matrixValues.size != 20) {
+                rootContainer.setLayerType(View.LAYER_TYPE_NONE, null)
+            } else {
+                val paint = Paint().apply {
+                    colorFilter = ColorMatrixColorFilter(ColorMatrix(matrixValues))
+                }
+                rootContainer.setLayerType(View.LAYER_TYPE_HARDWARE, paint)
             }
         }
     }
@@ -434,11 +383,39 @@ class SnapCameraKitPlatformView(
                 }
             }
 
+            "setColorFilter" -> {
+                val raw = call.argument<List<Double>>("matrix")
+                if (raw == null || raw.size != 20) {
+                    applyColorMatrixToView(null)
+                } else {
+                    applyColorMatrixToView(raw.map { it.toFloat() }.toFloatArray())
+                }
+                result.success(true)
+            }
+
+            "setBackFlash" -> {
+                val enabled = call.argument<Boolean>("enabled") ?: false
+                try {
+                    flashCloseable?.close()
+                    flashCloseable = null
+                    if (enabled && !facingFront) {
+                        flashCloseable = imageProcessorSource?.enableCameraFlash()
+                    }
+                } catch (_: Throwable) {
+                }
+                result.success(true)
+            }
+
             "switchCamera" -> {
                 val source = imageProcessorSource
                 if (source == null) {
                     result.error("NO_CAMERA", "Camera source is not initialized", null)
                     return
+                }
+                try {
+                    flashCloseable?.close()
+                    flashCloseable = null
+                } catch (_: Throwable) {
                 }
                 facingFront = !facingFront
                 lastZoomRatio = 1.0f
@@ -467,7 +444,11 @@ class SnapCameraKitPlatformView(
             }
 
             "takePhoto" -> {
-                capturePhoto(result)
+                val stickerPath = call.argument<String>("stickerPath")
+                val stickerScale = (call.argument<Double>("stickerScale") ?: 1.0).toFloat()
+                val stickerOffsetX = (call.argument<Double>("stickerOffsetX") ?: 0.0).toFloat()
+                val stickerOffsetY = (call.argument<Double>("stickerOffsetY") ?: -0.04).toFloat()
+                capturePhoto(result, stickerPath, stickerScale, stickerOffsetX, stickerOffsetY)
             }
 
             "startVideoRecording" -> {
@@ -482,27 +463,85 @@ class SnapCameraKitPlatformView(
         }
     }
 
-    private fun capturePhoto(result: MethodChannel.Result) {
+    private fun capturePhoto(
+        result: MethodChannel.Result,
+        stickerPath: String? = null,
+        stickerScale: Float = 1.0f,
+        stickerOffsetX: Float = 0.0f,
+        stickerOffsetY: Float = -0.04f
+    ) {
         val source = imageProcessorSource
         if (source == null) {
             result.error("NO_CAMERA", "Camera Kit source is not ready", null)
             return
         }
 
+        val matrixSnapshot = activeColorMatrix?.copyOf()
+
         try {
-            source.takePhoto { bitmap: Bitmap ->
+            source.takePhoto { rawBitmap: Bitmap ->
                 ioExecutor.execute {
+                    var finalBitmap: Bitmap = rawBitmap
                     try {
+                        val hasMatrix = matrixSnapshot != null && matrixSnapshot.size == 20
+                        val hasSticker = !stickerPath.isNullOrEmpty() && File(stickerPath).exists()
+
+                        if (hasMatrix || hasSticker) {
+                            val composed = Bitmap.createBitmap(
+                                rawBitmap.width,
+                                rawBitmap.height,
+                                Bitmap.Config.ARGB_8888
+                            )
+                            val canvas = Canvas(composed)
+                            val basePaint = if (hasMatrix) {
+                                Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply {
+                                    colorFilter = ColorMatrixColorFilter(ColorMatrix(matrixSnapshot!!))
+                                }
+                            } else {
+                                Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+                            }
+                            canvas.drawBitmap(rawBitmap, 0f, 0f, basePaint)
+
+                            if (hasSticker) {
+                                val stickerBmp = BitmapFactory.decodeFile(stickerPath)
+                                if (stickerBmp != null) {
+                                    val drawSize = rawBitmap.width * 0.78f * stickerScale.coerceIn(0.45f, 2.2f)
+                                    val cx = (rawBitmap.width * 0.5f) + (stickerOffsetX * rawBitmap.width)
+                                    val cy = (rawBitmap.height * 0.44f) + (stickerOffsetY * rawBitmap.height)
+                                    val dst = RectF(
+                                        cx - drawSize / 2f,
+                                        cy - drawSize / 2f,
+                                        cx + drawSize / 2f,
+                                        cy + drawSize / 2f
+                                    )
+                                    val stickerPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+                                    canvas.drawBitmap(stickerBmp, null, dst, stickerPaint)
+                                    stickerBmp.recycle()
+                                }
+                            }
+
+                            finalBitmap = composed
+                        }
+
                         val outFile = createCaptureFile(isVideo = false)
                         FileOutputStream(outFile).use { stream ->
-                            bitmap.compress(Bitmap.CompressFormat.JPEG, 95, stream)
+                            finalBitmap.compress(Bitmap.CompressFormat.JPEG, 95, stream)
                             stream.flush()
                         }
-                        if (!bitmap.isRecycled) {
-                            bitmap.recycle()
+                        if (finalBitmap !== rawBitmap && !finalBitmap.isRecycled) {
+                            finalBitmap.recycle()
+                        }
+                        if (!rawBitmap.isRecycled) {
+                            rawBitmap.recycle()
                         }
                         mainHandler.post { result.success(outFile.absolutePath) }
                     } catch (e: Throwable) {
+                        if (finalBitmap !== rawBitmap && !finalBitmap.isRecycled) {
+                            finalBitmap.recycle()
+                        }
+                        if (!rawBitmap.isRecycled) {
+                            rawBitmap.recycle()
+                        }
                         mainHandler.post {
                             result.error("CAPTURE_ERROR", e.message ?: "Failed to save photo", null)
                         }
@@ -589,6 +628,11 @@ class SnapCameraKitPlatformView(
         isDisposed = true
         methodChannel.setMethodCallHandler(null)
         try {
+            flashCloseable?.close()
+        } catch (_: Throwable) {
+        }
+        flashCloseable = null
+        try {
             videoRecordingCloseable?.close()
         } catch (_: Throwable) {
         }
@@ -598,11 +642,6 @@ class SnapCameraKitPlatformView(
         } catch (_: Throwable) {
         }
         lensesSubscription = null
-        try {
-            previewConnection?.close()
-        } catch (_: Throwable) {
-        }
-        previewConnection = null
         try {
             imageProcessorSource?.stopPreview()
         } catch (_: Throwable) {

@@ -286,6 +286,26 @@ class SnapCameraKitEngine extends ChangeNotifier {
     return false;
   }
 
+  Future<void> setColorFilter(List<double>? matrix) async {
+    try {
+      await _channel.invokeMethod<bool>(
+        'setColorFilter',
+        {'matrix': matrix},
+      );
+    } catch (_) {
+      // Ignore if native view is reinitializing.
+    }
+  }
+
+  Future<void> setBackFlash(bool enabled) async {
+    try {
+      await _channel.invokeMethod<bool>(
+        'setBackFlash',
+        {'enabled': enabled},
+      );
+    } catch (_) {}
+  }
+
   Future<bool> switchCamera() async {
     try {
       final nowFront = await _channel.invokeMethod<bool>('switchCamera');
@@ -312,9 +332,22 @@ class SnapCameraKitEngine extends ChangeNotifier {
     }
   }
 
-  Future<String?> takePhoto() async {
+  Future<String?> takePhoto({
+    String? stickerPath,
+    double stickerScale = 1.0,
+    double stickerOffsetX = 0.0,
+    double stickerOffsetY = -0.04,
+  }) async {
     try {
-      return await _channel.invokeMethod<String>('takePhoto');
+      return await _channel.invokeMethod<String>(
+        'takePhoto',
+        <String, dynamic>{
+          'stickerPath': ?stickerPath,
+          'stickerScale': stickerScale,
+          'stickerOffsetX': stickerOffsetX,
+          'stickerOffsetY': stickerOffsetY,
+        },
+      );
     } catch (e) {
       _lastError = e.toString();
       notifyListeners();
