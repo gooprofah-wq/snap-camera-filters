@@ -128,10 +128,15 @@ class MusicService extends ChangeNotifier {
     }
 
     final results = <MusicTrack>[];
+    await _ensureReady();
     for (final item in data['data'] as List<dynamic>) {
       if (item is! Map<String, dynamic>) continue;
-      final track = MusicTrack.fromDeezerJson(item);
+      var track = MusicTrack.fromDeezerJson(item);
       if (track.remoteUrl != null && track.remoteUrl!.isNotEmpty) {
+        final cached = _cacheFileForTrack(track.id);
+        if (await cached.exists() && await cached.length() > 0) {
+          track = track.copyWith(localPath: cached.path);
+        }
         results.add(track);
       }
     }
@@ -175,24 +180,11 @@ class MusicService extends ChangeNotifier {
       throw StateError('No audio URL available for ${track.title}');
     }
 
-    final File destFile;
-    if (track.source == MusicSource.githubCloud) {
-      // Persist GitHub cloud tracks in app documents cache for offline reuse.
-      destFile = _cacheFileForTrack(track.id);
-      if (await destFile.exists() && await destFile.length() > 0) {
-        return destFile.path;
-      }
-    } else {
-      // Store Deezer previews in temporary directory.
-      final tempDir = await getTemporaryDirectory();
-      final dir = Directory(
-        '${tempDir.path}${Platform.pathSeparator}deezer_previews',
-      );
-      if (!await dir.exists()) {
-        await dir.create(recursive: true);
-      }
-      final safeId = track.id.replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '_');
-      destFile = File('${dir.path}${Platform.pathSeparator}$safeId.mp3');
+    // Persist both GitHub cloud tracks and selected Deezer tracks inside
+    // `app_docs/sounds_cache/` so they work offline once downloaded!
+    final destFile = _cacheFileForTrack(track.id);
+    if (await destFile.exists() && await destFile.length() > 0) {
+      return destFile.path;
     }
 
     await _dio.download(remoteUrl, destFile.path);

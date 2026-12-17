@@ -81,13 +81,13 @@ void main() {
     }
   });
 
-  test('GitHub sounds.json catalog contains 15 valid MP3 tracks and parses Deezer tracks', () {
+  test('GitHub sounds.json catalog contains 50 valid MP3 tracks and parses Deezer tracks', () {
     final soundsFile = File('sounds.json');
     expect(soundsFile.existsSync(), isTrue);
 
     final decoded = jsonDecode(soundsFile.readAsStringSync()) as Map<String, dynamic>;
     final sounds = decoded['sounds'] as List<dynamic>;
-    expect(sounds.length, 15);
+    expect(sounds.length, 50);
 
     for (final raw in sounds) {
       final entry = raw as Map<String, dynamic>;

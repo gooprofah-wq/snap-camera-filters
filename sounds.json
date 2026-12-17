@@ -1,141 +1,456 @@
 {
-  "version": 1,
-  "updatedAt": "2026-12-17T15:00:00Z",
+  "version": 2,
+  "updatedAt": "2026-12-17T15:35:00Z",
   "sounds": [
     {
-      "id": "beat_energy_pulse",
+      "id": "beat_01_energy_pulse",
       "title": "نبض حماسي",
       "artist": "مكتبة سناب نادين",
       "category": "حماسي",
-      "durationSeconds": 10,
-      "sizeKb": 157,
-      "url": "https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/sounds/beat_energy_pulse.mp3"
+      "durationSeconds": 8,
+      "sizeKb": 126,
+      "url": "https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/sounds/beat_01_energy_pulse.mp3"
     },
     {
-      "id": "beat_summer_bounce",
+      "id": "beat_02_summer_bounce",
       "title": "إيقاع صيفي",
       "artist": "مكتبة سناب نادين",
       "category": "حماسي",
-      "durationSeconds": 10,
-      "sizeKb": 157,
-      "url": "https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/sounds/beat_summer_bounce.mp3"
+      "durationSeconds": 8,
+      "sizeKb": 126,
+      "url": "https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/sounds/beat_02_summer_bounce.mp3"
     },
     {
-      "id": "beat_trap_vibes",
+      "id": "beat_03_trap_vibes",
       "title": "تراب حديث",
       "artist": "مكتبة سناب نادين",
       "category": "حماسي",
-      "durationSeconds": 10,
-      "sizeKb": 157,
-      "url": "https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/sounds/beat_trap_vibes.mp3"
+      "durationSeconds": 8,
+      "sizeKb": 126,
+      "url": "https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/sounds/beat_03_trap_vibes.mp3"
     },
     {
-      "id": "beat_oriental_groove",
-      "title": "إيقاع شرقي",
+      "id": "beat_04_dance_floor",
+      "title": "طاقة الدانس",
       "artist": "مكتبة سناب نادين",
       "category": "حماسي",
-      "durationSeconds": 10,
-      "sizeKb": 157,
-      "url": "https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/sounds/beat_oriental_groove.mp3"
+      "durationSeconds": 8,
+      "sizeKb": 126,
+      "url": "https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/sounds/beat_04_dance_floor.mp3"
     },
     {
-      "id": "chill_lofi_rain",
+      "id": "beat_05_gym_power",
+      "title": "حماس رياضي",
+      "artist": "مكتبة سناب نادين",
+      "category": "حماسي",
+      "durationSeconds": 8,
+      "sizeKb": 126,
+      "url": "https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/sounds/beat_05_gym_power.mp3"
+    },
+    {
+      "id": "beat_06_electro_rush",
+      "title": "اندفاع إلكتروني",
+      "artist": "مكتبة سناب نادين",
+      "category": "حماسي",
+      "durationSeconds": 8,
+      "sizeKb": 126,
+      "url": "https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/sounds/beat_06_electro_rush.mp3"
+    },
+    {
+      "id": "beat_07_party_lights",
+      "title": "أجواء الحفلة",
+      "artist": "مكتبة سناب نادين",
+      "category": "حماسي",
+      "durationSeconds": 8,
+      "sizeKb": 126,
+      "url": "https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/sounds/beat_07_party_lights.mp3"
+    },
+    {
+      "id": "beat_08_retro_disco",
+      "title": "ديسكو عصري",
+      "artist": "مكتبة سناب نادين",
+      "category": "حماسي",
+      "durationSeconds": 8,
+      "sizeKb": 126,
+      "url": "https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/sounds/beat_08_retro_disco.mp3"
+    },
+    {
+      "id": "beat_09_urban_flow",
+      "title": "إيقاع المدينة",
+      "artist": "مكتبة سناب نادين",
+      "category": "حماسي",
+      "durationSeconds": 8,
+      "sizeKb": 126,
+      "url": "https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/sounds/beat_09_urban_flow.mp3"
+    },
+    {
+      "id": "beat_10_festival_drop",
+      "title": "حماس المهرجان",
+      "artist": "مكتبة سناب نادين",
+      "category": "حماسي",
+      "durationSeconds": 8,
+      "sizeKb": 126,
+      "url": "https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/sounds/beat_10_festival_drop.mp3"
+    },
+    {
+      "id": "chill_01_lofi_rain",
       "title": "لو فاي هادئ",
       "artist": "مكتبة سناب نادين",
       "category": "هادئ",
-      "durationSeconds": 12,
-      "sizeKb": 188,
-      "url": "https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/sounds/chill_lofi_rain.mp3"
+      "durationSeconds": 9,
+      "sizeKb": 141,
+      "url": "https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/sounds/chill_01_lofi_rain.mp3"
     },
     {
-      "id": "chill_sunset_piano",
+      "id": "chill_02_sunset_piano",
       "title": "بيانو الغروب",
       "artist": "مكتبة سناب نادين",
       "category": "هادئ",
-      "durationSeconds": 12,
-      "sizeKb": 188,
-      "url": "https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/sounds/chill_sunset_piano.mp3"
+      "durationSeconds": 9,
+      "sizeKb": 141,
+      "url": "https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/sounds/chill_02_sunset_piano.mp3"
     },
     {
-      "id": "chill_midnight_pad",
+      "id": "chill_03_midnight_pad",
       "title": "سكون الليل",
       "artist": "مكتبة سناب نادين",
       "category": "هادئ",
-      "durationSeconds": 12,
-      "sizeKb": 188,
-      "url": "https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/sounds/chill_midnight_pad.mp3"
+      "durationSeconds": 9,
+      "sizeKb": 141,
+      "url": "https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/sounds/chill_03_midnight_pad.mp3"
     },
     {
-      "id": "chill_acoustic_breeze",
+      "id": "chill_04_acoustic_breeze",
       "title": "نسيم هادئ",
       "artist": "مكتبة سناب نادين",
       "category": "هادئ",
-      "durationSeconds": 12,
-      "sizeKb": 188,
-      "url": "https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/sounds/chill_acoustic_breeze.mp3"
+      "durationSeconds": 9,
+      "sizeKb": 141,
+      "url": "https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/sounds/chill_04_acoustic_breeze.mp3"
     },
     {
-      "id": "cine_epic_riser",
+      "id": "chill_05_morning_coffee",
+      "title": "قهوة الصباح",
+      "artist": "مكتبة سناب نادين",
+      "category": "هادئ",
+      "durationSeconds": 9,
+      "sizeKb": 141,
+      "url": "https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/sounds/chill_05_morning_coffee.mp3"
+    },
+    {
+      "id": "chill_06_soft_rain",
+      "title": "مطر ناعم",
+      "artist": "مكتبة سناب نادين",
+      "category": "هادئ",
+      "durationSeconds": 9,
+      "sizeKb": 141,
+      "url": "https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/sounds/chill_06_soft_rain.mp3"
+    },
+    {
+      "id": "chill_07_ocean_waves",
+      "title": "أمواج البحر",
+      "artist": "مكتبة سناب نادين",
+      "category": "هادئ",
+      "durationSeconds": 9,
+      "sizeKb": 141,
+      "url": "https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/sounds/chill_07_ocean_waves.mp3"
+    },
+    {
+      "id": "chill_08_warm_guitar",
+      "title": "غيتار دافئ",
+      "artist": "مكتبة سناب نادين",
+      "category": "هادئ",
+      "durationSeconds": 9,
+      "sizeKb": 141,
+      "url": "https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/sounds/chill_08_warm_guitar.mp3"
+    },
+    {
+      "id": "chill_09_deep_focus",
+      "title": "تأمل وهدوء",
+      "artist": "مكتبة سناب نادين",
+      "category": "هادئ",
+      "durationSeconds": 9,
+      "sizeKb": 141,
+      "url": "https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/sounds/chill_09_deep_focus.mp3"
+    },
+    {
+      "id": "chill_10_winter_cozy",
+      "title": "شتاء دافئ",
+      "artist": "مكتبة سناب نادين",
+      "category": "هادئ",
+      "durationSeconds": 9,
+      "sizeKb": 141,
+      "url": "https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/sounds/chill_10_winter_cozy.mp3"
+    },
+    {
+      "id": "cine_01_epic_riser",
       "title": "تصاعد سينمائي",
       "artist": "مكتبة سناب نادين",
       "category": "سينمائي",
-      "durationSeconds": 8,
-      "sizeKb": 126,
-      "url": "https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/sounds/cine_epic_riser.mp3"
+      "durationSeconds": 7,
+      "sizeKb": 110,
+      "url": "https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/sounds/cine_01_epic_riser.mp3"
     },
     {
-      "id": "cine_deep_boom",
+      "id": "cine_02_deep_boom",
       "title": "ضربة سينمائية",
       "artist": "مكتبة سناب نادين",
       "category": "سينمائي",
       "durationSeconds": 6,
       "sizeKb": 94,
-      "url": "https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/sounds/cine_deep_boom.mp3"
+      "url": "https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/sounds/cine_02_deep_boom.mp3"
     },
     {
-      "id": "cine_magic_sparkle",
+      "id": "cine_03_magic_sparkle",
       "title": "بريق سحري",
       "artist": "مكتبة سناب نادين",
       "category": "سينمائي",
       "durationSeconds": 7,
       "sizeKb": 110,
-      "url": "https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/sounds/cine_magic_sparkle.mp3"
+      "url": "https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/sounds/cine_03_magic_sparkle.mp3"
     },
     {
-      "id": "cine_heroic_brass",
+      "id": "cine_04_heroic_brass",
       "title": "لحظة بطولية",
       "artist": "مكتبة سناب نادين",
       "category": "سينمائي",
-      "durationSeconds": 10,
-      "sizeKb": 157,
-      "url": "https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/sounds/cine_heroic_brass.mp3"
+      "durationSeconds": 8,
+      "sizeKb": 126,
+      "url": "https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/sounds/cine_04_heroic_brass.mp3"
     },
     {
-      "id": "trend_pop_transition",
+      "id": "cine_05_night_mystery",
+      "title": "غموض ليلي",
+      "artist": "مكتبة سناب نادين",
+      "category": "سينمائي",
+      "durationSeconds": 8,
+      "sizeKb": 126,
+      "url": "https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/sounds/cine_05_night_mystery.mp3"
+    },
+    {
+      "id": "cine_06_eastern_epic",
+      "title": "ملحمة شرقية",
+      "artist": "مكتبة سناب نادين",
+      "category": "سينمائي",
+      "durationSeconds": 8,
+      "sizeKb": 126,
+      "url": "https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/sounds/cine_06_eastern_epic.mp3"
+    },
+    {
+      "id": "cine_07_new_dawn",
+      "title": "فجر جديد",
+      "artist": "مكتبة سناب نادين",
+      "category": "سينمائي",
+      "durationSeconds": 8,
+      "sizeKb": 126,
+      "url": "https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/sounds/cine_07_new_dawn.mp3"
+    },
+    {
+      "id": "cine_08_sky_dream",
+      "title": "حلم سماوي",
+      "artist": "مكتبة سناب نادين",
+      "category": "سينمائي",
+      "durationSeconds": 8,
+      "sizeKb": 126,
+      "url": "https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/sounds/cine_08_sky_dream.mp3"
+    },
+    {
+      "id": "cine_09_film_ending",
+      "title": "نهاية فيلم",
+      "artist": "مكتبة سناب نادين",
+      "category": "سينمائي",
+      "durationSeconds": 8,
+      "sizeKb": 126,
+      "url": "https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/sounds/cine_09_film_ending.mp3"
+    },
+    {
+      "id": "cine_10_dramatic_pulse",
+      "title": "توتر درامي",
+      "artist": "مكتبة سناب نادين",
+      "category": "سينمائي",
+      "durationSeconds": 7,
+      "sizeKb": 110,
+      "url": "https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/sounds/cine_10_dramatic_pulse.mp3"
+    },
+    {
+      "id": "trend_01_pop_transition",
       "title": "انتقال ترند",
       "artist": "مكتبة سناب نادين",
       "category": "ترند",
       "durationSeconds": 6,
       "sizeKb": 94,
-      "url": "https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/sounds/trend_pop_transition.mp3"
+      "url": "https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/sounds/trend_01_pop_transition.mp3"
     },
     {
-      "id": "trend_happy_whistle",
+      "id": "trend_02_happy_whistle",
       "title": "نغمة مرحة",
       "artist": "مكتبة سناب نادين",
       "category": "ترند",
-      "durationSeconds": 8,
-      "sizeKb": 126,
-      "url": "https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/sounds/trend_happy_whistle.mp3"
+      "durationSeconds": 7,
+      "sizeKb": 110,
+      "url": "https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/sounds/trend_02_happy_whistle.mp3"
     },
     {
-      "id": "trend_neon_drop",
+      "id": "trend_03_neon_drop",
       "title": "دروب نيون",
       "artist": "مكتبة سناب نادين",
       "category": "ترند",
+      "durationSeconds": 7,
+      "sizeKb": 110,
+      "url": "https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/sounds/trend_03_neon_drop.mp3"
+    },
+    {
+      "id": "trend_04_fast_story",
+      "title": "ستوري سريع",
+      "artist": "مكتبة سناب نادين",
+      "category": "ترند",
+      "durationSeconds": 6,
+      "sizeKb": 94,
+      "url": "https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/sounds/trend_04_fast_story.mp3"
+    },
+    {
+      "id": "trend_05_flash_pop",
+      "title": "فلاش بوب",
+      "artist": "مكتبة سناب نادين",
+      "category": "ترند",
+      "durationSeconds": 6,
+      "sizeKb": 94,
+      "url": "https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/sounds/trend_05_flash_pop.mp3"
+    },
+    {
+      "id": "trend_06_modern_reels",
+      "title": "ريلز عصري",
+      "artist": "مكتبة سناب نادين",
+      "category": "ترند",
+      "durationSeconds": 7,
+      "sizeKb": 110,
+      "url": "https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/sounds/trend_06_modern_reels.mp3"
+    },
+    {
+      "id": "trend_07_snap_beat",
+      "title": "إيقاع سناب",
+      "artist": "مكتبة سناب نادين",
+      "category": "ترند",
+      "durationSeconds": 7,
+      "sizeKb": 110,
+      "url": "https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/sounds/trend_07_snap_beat.mp3"
+    },
+    {
+      "id": "trend_08_hype_jump",
+      "title": "قفزة حماسية",
+      "artist": "مكتبة سناب نادين",
+      "category": "ترند",
+      "durationSeconds": 6,
+      "sizeKb": 94,
+      "url": "https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/sounds/trend_08_hype_jump.mp3"
+    },
+    {
+      "id": "trend_09_tik_pop",
+      "title": "تيك بوب",
+      "artist": "مكتبة سناب نادين",
+      "category": "ترند",
+      "durationSeconds": 7,
+      "sizeKb": 110,
+      "url": "https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/sounds/trend_09_tik_pop.mp3"
+    },
+    {
+      "id": "trend_10_smooth_vibe",
+      "title": "لمسة ناعمة",
+      "artist": "مكتبة سناب نادين",
+      "category": "ترند",
+      "durationSeconds": 7,
+      "sizeKb": 110,
+      "url": "https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/sounds/trend_10_smooth_vibe.mp3"
+    },
+    {
+      "id": "orient_01_hijaz_groove",
+      "title": "إيقاع شرقي",
+      "artist": "مكتبة سناب نادين",
+      "category": "شرقي",
       "durationSeconds": 8,
       "sizeKb": 126,
-      "url": "https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/sounds/trend_neon_drop.mp3"
+      "url": "https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/sounds/orient_01_hijaz_groove.mp3"
+    },
+    {
+      "id": "orient_02_khaleeji_beat",
+      "title": "إيقاع خليجي",
+      "artist": "مكتبة سناب نادين",
+      "category": "شرقي",
+      "durationSeconds": 8,
+      "sizeKb": 126,
+      "url": "https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/sounds/orient_02_khaleeji_beat.mp3"
+    },
+    {
+      "id": "orient_03_calm_oud",
+      "title": "عود هادئ",
+      "artist": "مكتبة سناب نادين",
+      "category": "شرقي",
+      "durationSeconds": 9,
+      "sizeKb": 141,
+      "url": "https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/sounds/orient_03_calm_oud.mp3"
+    },
+    {
+      "id": "orient_04_arabian_nights",
+      "title": "ليالي عربية",
+      "artist": "مكتبة سناب نادين",
+      "category": "شرقي",
+      "durationSeconds": 8,
+      "sizeKb": 126,
+      "url": "https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/sounds/orient_04_arabian_nights.mp3"
+    },
+    {
+      "id": "orient_05_desert_breeze",
+      "title": "سمر صحراوي",
+      "artist": "مكتبة سناب نادين",
+      "category": "شرقي",
+      "durationSeconds": 9,
+      "sizeKb": 141,
+      "url": "https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/sounds/orient_05_desert_breeze.mp3"
+    },
+    {
+      "id": "orient_06_soft_tarab",
+      "title": "طرب ناعم",
+      "artist": "مكتبة سناب نادين",
+      "category": "شرقي",
+      "durationSeconds": 9,
+      "sizeKb": 141,
+      "url": "https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/sounds/orient_06_soft_tarab.mp3"
+    },
+    {
+      "id": "orient_07_andalus_vibe",
+      "title": "نفحة أندلسية",
+      "artist": "مكتبة سناب نادين",
+      "category": "شرقي",
+      "durationSeconds": 8,
+      "sizeKb": 126,
+      "url": "https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/sounds/orient_07_andalus_vibe.mp3"
+    },
+    {
+      "id": "orient_08_dabke_pulse",
+      "title": "إيقاع دبكة",
+      "artist": "مكتبة سناب نادين",
+      "category": "شرقي",
+      "durationSeconds": 8,
+      "sizeKb": 126,
+      "url": "https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/sounds/orient_08_dabke_pulse.mp3"
+    },
+    {
+      "id": "orient_09_golden_string",
+      "title": "وتر شرقي",
+      "artist": "مكتبة سناب نادين",
+      "category": "شرقي",
+      "durationSeconds": 8,
+      "sizeKb": 126,
+      "url": "https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/sounds/orient_09_golden_string.mp3"
+    },
+    {
+      "id": "orient_10_desert_moon",
+      "title": "قمر الصحراء",
+      "artist": "مكتبة سناب نادين",
+      "category": "شرقي",
+      "durationSeconds": 9,
+      "sizeKb": 141,
+      "url": "https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/sounds/orient_10_desert_moon.mp3"
     }
   ]
 }

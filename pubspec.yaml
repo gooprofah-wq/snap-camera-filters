@@ -71,7 +71,6 @@ flutter:
   uses-material-design: true
 
   assets:
-    - assets/mock/
     - assets/icon/
     - assets/sounds/
 

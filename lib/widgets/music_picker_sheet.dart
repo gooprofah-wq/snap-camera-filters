@@ -32,6 +32,7 @@ class _MusicPickerSheetState extends State<MusicPickerSheet>
     'هادئ',
     'سينمائي',
     'ترند',
+    'شرقي',
   ];
 
   static const List<String> _quickQueries = [
@@ -605,14 +606,19 @@ class _MusicPickerSheetState extends State<MusicPickerSheet>
                         fontSize: 11.5,
                       ),
                     ),
-                    if (track.isLocalFile) ...[
-                      const SizedBox(width: 6),
+                    const SizedBox(width: 6),
+                    if (track.isLocalFile)
                       const Icon(
-                        Icons.offline_pin_rounded,
-                        color: Colors.greenAccent,
-                        size: 14,
+                        Icons.check_circle_rounded,
+                        color: Color(0xFF22C55E),
+                        size: 15,
+                      )
+                    else
+                      const Icon(
+                        Icons.cloud_download_outlined,
+                        color: Colors.white54,
+                        size: 15,
                       ),
-                    ],
                   ],
                 ),
               ],
@@ -620,33 +626,41 @@ class _MusicPickerSheetState extends State<MusicPickerSheet>
           ),
           const SizedBox(width: 8),
 
-          // Select Track Button
-          FilledButton(
+          // Download / Select Track Button
+          FilledButton.icon(
             onPressed: _downloadingTrackId != null
                 ? null
                 : () => _selectTrack(track),
             style: FilledButton.styleFrom(
-              backgroundColor: AppTheme.snapYellow,
-              foregroundColor: Colors.black,
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              backgroundColor: track.isLocalFile
+                  ? const Color(0xFF22C55E)
+                  : AppTheme.snapYellow,
+              foregroundColor: track.isLocalFile ? Colors.white : Colors.black,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               minimumSize: Size.zero,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(18),
               ),
             ),
-            child: isDownloading
+            icon: isDownloading
                 ? const SizedBox(
-                    width: 16,
-                    height: 16,
+                    width: 14,
+                    height: 14,
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
                       color: Colors.black,
                     ),
                   )
-                : const Text(
-                    'اختيار',
-                    style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800),
+                : Icon(
+                    track.isLocalFile
+                        ? Icons.check_rounded
+                        : Icons.cloud_download_rounded,
+                    size: 16,
                   ),
+            label: Text(
+              track.isLocalFile ? 'اختيار' : 'تحميل',
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800),
+            ),
           ),
         ],
       ),

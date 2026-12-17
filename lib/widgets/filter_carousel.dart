@@ -85,6 +85,7 @@ class _FilterChipItem extends StatelessWidget {
     final isDownloading =
         filter.downloadStatus == FilterDownloadStatus.downloading;
     final needsDownload = filter.isCloud && !filter.isDownloaded && !isDownloading;
+    final isCloudCached = filter.isCloud && filter.isDownloaded && !isDownloading;
     final hasError = filter.downloadStatus == FilterDownloadStatus.error;
 
     return GestureDetector(
@@ -184,14 +185,14 @@ class _FilterChipItem extends StatelessWidget {
                     ),
                   ),
 
-                  // Small download badge for uncached cloud filters
+                  // Cloud status badge: download icon when uncached, green check (✓) when cached!
                   if (needsDownload)
                     Positioned(
                       bottom: -2,
                       left: -2,
                       child: Container(
-                        width: 21,
-                        height: 21,
+                        width: 22,
+                        height: 22,
                         decoration: BoxDecoration(
                           color: hasError
                               ? AppTheme.recordRed
@@ -202,7 +203,26 @@ class _FilterChipItem extends StatelessWidget {
                         child: Icon(
                           hasError
                               ? Icons.refresh_rounded
-                              : Icons.download_rounded,
+                              : Icons.cloud_download_rounded,
+                          color: Colors.white,
+                          size: 13,
+                        ),
+                      ),
+                    )
+                  else if (isCloudCached)
+                    Positioned(
+                      bottom: -2,
+                      left: -2,
+                      child: Container(
+                        width: 20,
+                        height: 20,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF16A34A),
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Colors.white, width: 1.4),
+                        ),
+                        child: const Icon(
+                          Icons.check_rounded,
                           color: Colors.white,
                           size: 13,
                         ),
