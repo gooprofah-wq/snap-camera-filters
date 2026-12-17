@@ -34,4 +34,17 @@ class DeviceControlService {
       // Non-fatal fallback.
     }
   }
+
+  /// Keeps the Android display awake while the camera viewfinder is active
+  /// using native `WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON`.
+  Future<void> setKeepScreenOn(bool enabled) async {
+    try {
+      await _channel.invokeMethod<bool>(
+        'setKeepScreenOn',
+        {'enabled': enabled},
+      );
+    } catch (_) {
+      // Non-fatal fallback in headless/test environments.
+    }
+  }
 }

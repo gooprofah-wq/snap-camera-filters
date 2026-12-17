@@ -13,6 +13,7 @@ import '../models/captured_media.dart';
 import '../services/device_control_service.dart';
 import '../services/filter_engine.dart';
 import '../services/media_storage_service.dart';
+import '../services/memories_service.dart';
 import '../services/permission_service.dart';
 import '../services/snap_camera_kit_engine.dart';
 import '../services/sound_service.dart';
@@ -21,6 +22,7 @@ import '../widgets/filter_carousel.dart';
 import '../widgets/permission_gate_view.dart';
 import '../widgets/quick_settings_sheet.dart';
 import '../widgets/top_controls_bar.dart';
+import 'memories_screen.dart';
 import 'preview_screen.dart';
 
 /// Full-screen Snapchat-like Android camera supporting:
@@ -35,6 +37,7 @@ class CameraScreen extends StatefulWidget {
     required this.filterEngine,
     required this.snapCameraKitEngine,
     required this.soundService,
+    required this.memoriesService,
     required this.deviceControlService,
     required this.permissionService,
     required this.mediaStorageService,
@@ -43,6 +46,7 @@ class CameraScreen extends StatefulWidget {
   final FilterEngine filterEngine;
   final SnapCameraKitEngine snapCameraKitEngine;
   final SoundService soundService;
+  final MemoriesService memoriesService;
   final DeviceControlService deviceControlService;
   final PermissionService permissionService;
   final MediaStorageService mediaStorageService;
@@ -92,6 +96,7 @@ class _CameraScreenState extends State<CameraScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    widget.deviceControlService.setKeepScreenOn(true);
     _checkAndRequestPermissions();
   }
 
@@ -101,14 +106,21 @@ class _CameraScreenState extends State<CameraScreen>
     _recordingTimer?.cancel();
     _filterBannerTimer?.cancel();
     _zoomBadgeTimer?.cancel();
+    widget.deviceControlService.setKeepScreenOn(false);
     widget.deviceControlService.restoreScreenBrightness();
     super.dispose();
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed && !_hasPermissions) {
-      _recheckPermissionsSilent();
+    if (state == AppLifecycleState.resumed) {
+      widget.deviceControlService.setKeepScreenOn(true);
+      if (!_hasPermissions) {
+        _recheckPermissionsSilent();
+      }
+    } else if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.inactive) {
+      widget.deviceControlService.setKeepScreenOn(false);
     }
   }
 
@@ -594,7 +606,29 @@ class _CameraScreenState extends State<CameraScreen>
     }
   }
 
+  Future<void> _openMemoriesAlbum() async {
+    if (_isRecordingVideo || _isCapturingPhoto || _preparingVideoAudio) return;
+    HapticFeedback.selectionClick();
+    await widget.deviceControlService.setKeepScreenOn(false);
+    if (!mounted) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => MemoriesScreen(
+          memoriesService: widget.memoriesService,
+          storageService: widget.mediaStorageService,
+          filterEngine: widget.filterEngine,
+          soundService: widget.soundService,
+        ),
+      ),
+    );
+    if (mounted) {
+      await widget.deviceControlService.setKeepScreenOn(true);
+    }
+  }
+
   Future<void> _openPreview(CapturedMedia media) async {
+    await widget.deviceControlService.setKeepScreenOn(false);
+    if (!mounted) return;
     await Navigator.of(context).push(
       PageRouteBuilder<void>(
         transitionDuration: const Duration(milliseconds: 220),
@@ -604,6 +638,7 @@ class _CameraScreenState extends State<CameraScreen>
           storageService: widget.mediaStorageService,
           filterEngine: widget.filterEngine,
           soundService: widget.soundService,
+          memoriesService: widget.memoriesService,
         ),
         transitionsBuilder: (_, animation, _, child) {
           return FadeTransition(opacity: animation, child: child);
@@ -612,6 +647,7 @@ class _CameraScreenState extends State<CameraScreen>
     );
 
     if (!mounted) return;
+    await widget.deviceControlService.setKeepScreenOn(true);
     if (!_useSnapCameraKit) {
       final current = _latestCameraState;
       if (current is VideoCameraState) {
@@ -1065,8 +1101,46 @@ class _CameraScreenState extends State<CameraScreen>
             onZoomDragUpdate: onZoomDragUpdate,
           ),
 
-          // Balanced spacer so CaptureButton stays centered
-          const SizedBox(width: 50, height: 50),
+          // Local Memories Album button (`app_docs/memories/`)
+          AnimatedOpacity(
+            opacity: _isRecordingVideo ? 0.0 : 1.0,
+            duration: const Duration(milliseconds: 180),
+            child: IgnorePointer(
+              ignoring: _isRecordingVideo,
+              child: Tooltip(
+                message: 'ذكرياتي المحفوظة',
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(16),
+                  child: BackdropFilter(
+                    filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+                    child: Material(
+                      color: AppTheme.glassDark,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        side: const BorderSide(
+                          color: AppTheme.glassBorder,
+                          width: 1.2,
+                        ),
+                      ),
+                      child: InkWell(
+                        onTap: _openMemoriesAlbum,
+                        borderRadius: BorderRadius.circular(16),
+                        child: const SizedBox(
+                          width: 50,
+                          height: 50,
+                          child: Icon(
+                            Icons.collections_bookmark_rounded,
+                            color: AppTheme.snapYellow,
+                            size: 23,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
         ],
       ),
     );

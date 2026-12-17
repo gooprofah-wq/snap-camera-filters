@@ -14,6 +14,7 @@ import '../models/captured_media.dart';
 import '../models/editor_overlays.dart';
 import '../services/filter_engine.dart';
 import '../services/media_storage_service.dart';
+import '../services/memories_service.dart';
 import '../services/sound_service.dart';
 import '../widgets/photo_crop_sheet.dart';
 import '../widgets/photo_editor_toolbar.dart';
@@ -33,12 +34,14 @@ class PreviewScreen extends StatefulWidget {
     required this.storageService,
     this.filterEngine,
     this.soundService,
+    this.memoriesService,
   });
 
   final CapturedMedia media;
   final MediaStorageService storageService;
   final FilterEngine? filterEngine;
   final SoundService? soundService;
+  final MemoriesService? memoriesService;
 
   @override
   State<PreviewScreen> createState() => _PreviewScreenState();
@@ -277,6 +280,8 @@ class _PreviewScreenState extends State<PreviewScreen> {
     try {
       final exportMedia = await _resolveExportMedia();
       await widget.storageService.saveToGallery(exportMedia);
+      // Save an organized local copy into `app_docs/memories/` for the in-app album.
+      await widget.memoriesService?.saveMemory(exportMedia);
       if (mounted) {
         setState(() => _isSaved = true);
         if (widget.soundService != null) {
