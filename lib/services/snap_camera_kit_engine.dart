@@ -35,6 +35,7 @@ class SnapCameraKitEngine extends ChangeNotifier {
   bool _isReady = false;
   bool _isLoadingLenses = true;
   bool _facingFront = true;
+  double _zoom = 0.0;
   String? _lastError;
   String _activeLensId = noLensId;
   final List<CameraFilter> _lenses = [_noLensFilter];
@@ -43,6 +44,7 @@ class SnapCameraKitEngine extends ChangeNotifier {
   bool get isReady => _isReady;
   bool get isLoadingLenses => _isLoadingLenses;
   bool get facingFront => _facingFront;
+  double get zoom => _zoom;
   String? get lastError => _lastError;
   String get activeLensId => _activeLensId;
   List<CameraFilter> get lenses => List.unmodifiable(_lenses);
@@ -176,11 +178,24 @@ class SnapCameraKitEngine extends ChangeNotifier {
       final nowFront = await _channel.invokeMethod<bool>('switchCamera');
       if (nowFront != null) {
         _facingFront = nowFront;
+        _zoom = 0.0;
         notifyListeners();
       }
       return _facingFront;
     } catch (_) {
       return _facingFront;
+    }
+  }
+
+  Future<void> setZoom(double linearZoom) async {
+    final clamped = linearZoom.clamp(0.0, 1.0);
+    if ((clamped - _zoom).abs() < 0.005) return;
+    _zoom = clamped;
+    notifyListeners();
+    try {
+      await _channel.invokeMethod<double>('setZoom', {'zoom': clamped});
+    } catch (_) {
+      // Ignore if native view is reinitializing.
     }
   }
 

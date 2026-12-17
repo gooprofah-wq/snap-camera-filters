@@ -17,14 +17,16 @@ abstract final class AppConstants {
   static const String githubCloudCatalogUrl =
       'https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/filters.json';
 
-  /// Active default catalog URL (currently pointed to the Local Mock Server for testing).
-  static const String defaultCloudCatalogUrl = localWifiCatalogUrl;
+  /// Active default catalog URL (live GitHub Raw JSON catalog with 35 filters).
+  static const String defaultCloudCatalogUrl = githubCloudCatalogUrl;
 
   /// Snap Camera Kit native PlatformView & MethodChannel identifiers.
   static const String snapCameraKitViewType =
       'com.snapnadeen.snap_nadeen/snap_camera_kit_view';
   static const String snapCameraKitChannel =
       'com.snapnadeen.snap_nadeen/snap_camera_kit';
+  static const String deviceControlsChannel =
+      'com.snapnadeen.snap_nadeen/device_controls';
 
   /// Public Demo Lens Group ID from Snap Camera Kit portal.
   /// (API tokens are injected strictly from gitignored `android/local.properties`.)
@@ -46,4 +48,5 @@ abstract final class AppConstants {
   static const String prefCachedCatalogJsonKey = 'cached_cloud_catalog_json';
   static const String prefCustomCatalogUrlKey = 'custom_cloud_catalog_url';
   static const String prefLastSelectedFilterIdKey = 'last_selected_filter_id';
+  static const String prefSoundEffectsEnabledKey = 'sound_effects_enabled';
 }

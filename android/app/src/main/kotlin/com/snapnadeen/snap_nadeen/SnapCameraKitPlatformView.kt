@@ -95,6 +95,7 @@ class SnapCameraKitPlatformView(
 
     private var facingFront = (creationParams?.get("facingFront") as? Boolean) ?: true
     private var lensGroupId: String = resolveLensGroupId(creationParams)
+    private var currentLinearZoom: Float = 0.0f
 
     @Volatile
     private var loadedLenses: List<LensesComponent.Lens> = emptyList()
@@ -258,8 +259,15 @@ class SnapCameraKitPlatformView(
                     return
                 }
                 facingFront = !facingFront
+                applyZoomInternal(0.0f)
                 source.startPreview(facingFront)
                 result.success(facingFront)
+            }
+
+            "setZoom" -> {
+                val linear = (call.argument<Double>("zoom") ?: 0.0).toFloat().coerceIn(0.0f, 1.0f)
+                applyZoomInternal(linear)
+                result.success(linear.toDouble())
             }
 
             "takePhoto" -> {
@@ -278,24 +286,50 @@ class SnapCameraKitPlatformView(
         }
     }
 
+    private fun applyZoomInternal(linearZoom: Float) {
+        currentLinearZoom = linearZoom.coerceIn(0.0f, 1.0f)
+        val scale = 1.0f + (currentLinearZoom * 4.0f)
+        mainHandler.post {
+            textureView.scaleX = scale
+            textureView.scaleY = scale
+        }
+    }
+
     private fun capturePhotoFromTextureView(result: MethodChannel.Result) {
-        val bitmap: Bitmap? = textureView.bitmap
-        if (bitmap == null) {
+        val rawBitmap: Bitmap? = textureView.bitmap
+        if (rawBitmap == null) {
             result.error("CAPTURE_FAILED", "Camera preview frame is not ready yet", null)
             return
         }
 
+        val scale = 1.0f + (currentLinearZoom * 4.0f)
+
         ioExecutor.execute {
+            var outputBitmap: Bitmap = rawBitmap
             try {
+                if (scale > 1.01f) {
+                    val cropW = (rawBitmap.width / scale).toInt().coerceAtLeast(1)
+                    val cropH = (rawBitmap.height / scale).toInt().coerceAtLeast(1)
+                    val startX = ((rawBitmap.width - cropW) / 2).coerceAtLeast(0)
+                    val startY = ((rawBitmap.height - cropH) / 2).coerceAtLeast(0)
+                    outputBitmap = Bitmap.createBitmap(rawBitmap, startX, startY, cropW, cropH)
+                }
+
                 val outFile = createCaptureFile(isVideo = false)
                 FileOutputStream(outFile).use { stream ->
-                    bitmap.compress(Bitmap.CompressFormat.JPEG, 95, stream)
+                    outputBitmap.compress(Bitmap.CompressFormat.JPEG, 95, stream)
                     stream.flush()
                 }
-                bitmap.recycle()
+                if (outputBitmap !== rawBitmap) {
+                    outputBitmap.recycle()
+                }
+                rawBitmap.recycle()
                 mainHandler.post { result.success(outFile.absolutePath) }
             } catch (e: Throwable) {
-                bitmap.recycle()
+                if (outputBitmap !== rawBitmap) {
+                    outputBitmap.recycle()
+                }
+                rawBitmap.recycle()
                 mainHandler.post {
                     result.error("CAPTURE_ERROR", e.message ?: "Failed to save photo", null)
                 }

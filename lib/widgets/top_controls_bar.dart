@@ -5,7 +5,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/app_theme.dart';
 
-/// Floating translucent top action bar for camera controls.
+/// Floating translucent top action bar for camera controls:
+/// - Sound effects mute/unmute, cloud refresh, and quick settings
+/// - Snap AR / Color Filters switcher pill (or live recording timer)
+/// - Flash (supports Front Screen Flash in both modes) & Animated Camera Switch
 class TopControlsBar extends StatelessWidget {
   const TopControlsBar({
     super.key,
@@ -14,7 +17,10 @@ class TopControlsBar extends StatelessWidget {
     required this.recordingElapsed,
     required this.isRefreshingCloud,
     required this.isSnapArMode,
+    required this.soundEnabled,
+    required this.cameraFlipTurns,
     required this.onToggleEngineMode,
+    required this.onToggleSound,
     required this.onSwitchCamera,
     required this.onCycleFlash,
     required this.onRefreshCloud,
@@ -26,7 +32,10 @@ class TopControlsBar extends StatelessWidget {
   final Duration recordingElapsed;
   final bool isRefreshingCloud;
   final bool isSnapArMode;
+  final bool soundEnabled;
+  final double cameraFlipTurns;
   final VoidCallback onToggleEngineMode;
+  final VoidCallback onToggleSound;
   final VoidCallback onSwitchCamera;
   final VoidCallback onCycleFlash;
   final VoidCallback onRefreshCloud;
@@ -37,11 +46,11 @@ class TopControlsBar extends StatelessWidget {
     return SafeArea(
       bottom: false,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            // Settings & Cloud Refresh cluster (start side in RTL)
+            // Settings, Cloud Sync & Sound Effects cluster
             AnimatedOpacity(
               opacity: isRecording ? 0.0 : 1.0,
               duration: const Duration(milliseconds: 200),
@@ -55,19 +64,32 @@ class TopControlsBar extends StatelessWidget {
                       tooltip: 'الإعدادات السريعة',
                       onTap: onOpenSettings,
                     ),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: 8),
                     _GlassIconButton(
                       icon: Icons.cloud_sync_rounded,
-                      tooltip: 'تحديث الفلاتر السحابية',
+                      tooltip: 'تحديث الفلاتر',
                       isSpinning: isRefreshingCloud,
                       onTap: onRefreshCloud,
+                    ),
+                    const SizedBox(width: 8),
+                    _GlassIconButton(
+                      icon: soundEnabled
+                          ? Icons.volume_up_rounded
+                          : Icons.volume_off_rounded,
+                      tooltip: soundEnabled
+                          ? 'كتم المؤثرات الصوتية'
+                          : 'تفعيل المؤثرات الصوتية',
+                      iconColor: soundEnabled
+                          ? Colors.white
+                          : Colors.white.withValues(alpha: 0.45),
+                      onTap: onToggleSound,
                     ),
                   ],
                 ),
               ),
             ),
 
-            // Recording indicator badge OR Snap AR / Color mode pill in center
+            // Recording timer badge OR Snap AR / Color mode switcher pill
             if (isRecording)
               _RecordingTimerPill(elapsed: recordingElapsed)
             else
@@ -76,11 +98,11 @@ class TopControlsBar extends StatelessWidget {
                 onTap: onToggleEngineMode,
               ),
 
-            // Flash & Camera Switch cluster (end side in RTL)
+            // Flash & Animated Camera Switch cluster
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                if (!isRecording && !isSnapArMode) ...[
+                if (!isRecording) ...[
                   _GlassIconButton(
                     icon: _flashIcon(flashMode),
                     tooltip: _flashTooltip(flashMode),
@@ -89,11 +111,12 @@ class TopControlsBar extends StatelessWidget {
                         : AppTheme.snapYellow,
                     onTap: onCycleFlash,
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: 8),
                 ],
                 _GlassIconButton(
                   icon: Icons.cameraswitch_rounded,
                   tooltip: 'تبديل الكاميرا',
+                  rotationTurns: cameraFlipTurns,
                   onTap: onSwitchCamera,
                 ),
               ],
@@ -117,7 +140,7 @@ class TopControlsBar extends StatelessWidget {
     return switch (mode) {
       FlashMode.none => 'الفلاش مغلق',
       FlashMode.auto => 'فلاش تلقائي',
-      FlashMode.on => 'الفلاش مفعل',
+      FlashMode.on => 'الفلاش مفعل (يدعم فلاش السيلفي)',
       FlashMode.always => 'إضاءة مستمرة',
     };
   }
@@ -191,10 +214,10 @@ class _EngineModePill extends StatelessWidget {
         child: BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(
               color: isSnapArMode
-                  ? AppTheme.snapYellow.withValues(alpha: 0.9)
+                  ? AppTheme.snapYellow.withValues(alpha: 0.92)
                   : AppTheme.glassDark,
               borderRadius: BorderRadius.circular(24),
               border: Border.all(
@@ -208,15 +231,15 @@ class _EngineModePill extends StatelessWidget {
                   isSnapArMode
                       ? Icons.face_retouching_natural_rounded
                       : Icons.palette_rounded,
-                  size: 16,
+                  size: 15,
                   color: isSnapArMode ? Colors.black : Colors.white,
                 ),
-                const SizedBox(width: 6),
+                const SizedBox(width: 5),
                 Text(
-                  isSnapArMode ? 'عدسات سناب AR' : 'فلاتر الألوان',
+                  isSnapArMode ? 'عدسات سناب' : 'فلاتر الألوان',
                   style: TextStyle(
                     color: isSnapArMode ? Colors.black : Colors.white,
-                    fontSize: 12.5,
+                    fontSize: 12,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
@@ -236,6 +259,7 @@ class _GlassIconButton extends StatelessWidget {
     required this.onTap,
     this.iconColor = Colors.white,
     this.isSpinning = false,
+    this.rotationTurns = 0.0,
   });
 
   final IconData icon;
@@ -243,6 +267,7 @@ class _GlassIconButton extends StatelessWidget {
   final VoidCallback onTap;
   final Color iconColor;
   final bool isSpinning;
+  final double rotationTurns;
 
   @override
   Widget build(BuildContext context) {
@@ -260,19 +285,24 @@ class _GlassIconButton extends StatelessWidget {
               onTap: onTap,
               customBorder: const CircleBorder(),
               child: SizedBox(
-                width: 46,
-                height: 46,
+                width: 42,
+                height: 42,
                 child: Center(
                   child: isSpinning
                       ? const SizedBox(
-                          width: 20,
-                          height: 20,
+                          width: 18,
+                          height: 18,
                           child: CircularProgressIndicator(
                             strokeWidth: 2.2,
                             color: AppTheme.snapYellow,
                           ),
                         )
-                      : Icon(icon, color: iconColor, size: 23),
+                      : AnimatedRotation(
+                          turns: rotationTurns,
+                          duration: const Duration(milliseconds: 360),
+                          curve: Curves.easeOutBack,
+                          child: Icon(icon, color: iconColor, size: 21),
+                        ),
                 ),
               ),
             ),

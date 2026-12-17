@@ -4,10 +4,12 @@ import 'package:material_ui/material_ui.dart';
 import 'core/app_constants.dart';
 import 'core/app_theme.dart';
 import 'screens/camera_screen.dart';
+import 'services/device_control_service.dart';
 import 'services/filter_service.dart';
 import 'services/media_storage_service.dart';
 import 'services/permission_service.dart';
 import 'services/snap_camera_kit_engine.dart';
+import 'services/sound_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -28,7 +30,11 @@ Future<void> main() async {
   );
 
   final filterService = FilterService();
-  await filterService.initialize();
+  final soundService = SoundService();
+  await Future.wait([
+    filterService.initialize(),
+    soundService.initialize(),
+  ]);
 
   final snapCameraKitEngine = SnapCameraKitEngine();
 
@@ -36,6 +42,8 @@ Future<void> main() async {
     SnapNadeenApp(
       filterService: filterService,
       snapCameraKitEngine: snapCameraKitEngine,
+      soundService: soundService,
+      deviceControlService: const DeviceControlService(),
       permissionService: const PermissionService(),
       mediaStorageService: const MediaStorageService(),
     ),
@@ -47,12 +55,16 @@ class SnapNadeenApp extends StatelessWidget {
     super.key,
     required this.filterService,
     required this.snapCameraKitEngine,
+    required this.soundService,
+    required this.deviceControlService,
     required this.permissionService,
     required this.mediaStorageService,
   });
 
   final FilterService filterService;
   final SnapCameraKitEngine snapCameraKitEngine;
+  final SoundService soundService;
+  final DeviceControlService deviceControlService;
   final PermissionService permissionService;
   final MediaStorageService mediaStorageService;
 
@@ -71,6 +83,8 @@ class SnapNadeenApp extends StatelessWidget {
       home: CameraScreen(
         filterEngine: filterService,
         snapCameraKitEngine: snapCameraKitEngine,
+        soundService: soundService,
+        deviceControlService: deviceControlService,
         permissionService: permissionService,
         mediaStorageService: mediaStorageService,
       ),

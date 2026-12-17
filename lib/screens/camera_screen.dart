@@ -8,10 +8,12 @@ import '../core/app_constants.dart';
 import '../core/app_theme.dart';
 import '../models/camera_filter.dart';
 import '../models/captured_media.dart';
+import '../services/device_control_service.dart';
 import '../services/filter_engine.dart';
 import '../services/media_storage_service.dart';
 import '../services/permission_service.dart';
 import '../services/snap_camera_kit_engine.dart';
+import '../services/sound_service.dart';
 import '../widgets/capture_button.dart';
 import '../widgets/filter_carousel.dart';
 import '../widgets/permission_gate_view.dart';
@@ -22,17 +24,24 @@ import 'preview_screen.dart';
 /// Full-screen Snapchat-like Android camera supporting:
 /// 1. Native Snap Camera Kit AR Lenses via `AndroidView` + `MethodChannel` (default).
 /// 2. Hybrid offline + cloud color filters via `camerawesome` (one-tap mode toggle).
+///
+/// Includes zero-conflict sound effects, tactile haptics, double-tap camera flip
+/// with rotation animation, pinch & drag-to-zoom, and Front Screen Flash.
 class CameraScreen extends StatefulWidget {
   const CameraScreen({
     super.key,
     required this.filterEngine,
     required this.snapCameraKitEngine,
+    required this.soundService,
+    required this.deviceControlService,
     required this.permissionService,
     required this.mediaStorageService,
   });
 
   final FilterEngine filterEngine;
   final SnapCameraKitEngine snapCameraKitEngine;
+  final SoundService soundService;
+  final DeviceControlService deviceControlService;
   final PermissionService permissionService;
   final MediaStorageService mediaStorageService;
 
@@ -49,17 +58,31 @@ class _CameraScreenState extends State<CameraScreen>
   /// Defaults to real Snap Camera Kit AR Lenses mode.
   bool _useSnapCameraKit = true;
 
+  /// Flash state for Snap Camera Kit mode (powers Front Screen Flash).
+  bool _snapFlashEnabled = false;
+
+  /// Accumulated turns for smooth 180° flip icon rotation.
+  double _cameraFlipTurns = 0.0;
+
+  /// Active normalized linear zoom (`0.0` .. `1.0`) and pinch base.
+  double _currentZoom = 0.0;
+  double _pinchBaseZoom = 0.0;
+  bool _showZoomBadge = false;
+
   CameraState? _latestCameraState;
   String? _lastAppliedFilterId;
 
   bool _isCapturingPhoto = false;
   bool _showShutterFlash = false;
+  bool _showFrontScreenFlash = false;
   bool _pendingVideoStart = false;
   bool _isRecordingVideo = false;
   bool _stoppingVideo = false;
+  bool _preparingVideoAudio = false;
 
   Timer? _recordingTimer;
   Timer? _filterBannerTimer;
+  Timer? _zoomBadgeTimer;
   Duration _recordingElapsed = Duration.zero;
   String? _activeFilterBanner;
 
@@ -75,6 +98,8 @@ class _CameraScreenState extends State<CameraScreen>
     WidgetsBinding.instance.removeObserver(this);
     _recordingTimer?.cancel();
     _filterBannerTimer?.cancel();
+    _zoomBadgeTimer?.cancel();
+    widget.deviceControlService.restoreScreenBrightness();
     super.dispose();
   }
 
@@ -109,12 +134,14 @@ class _CameraScreenState extends State<CameraScreen>
   }
 
   void _toggleEngineMode() {
-    if (_isRecordingVideo || _isCapturingPhoto) return;
+    if (_isRecordingVideo || _isCapturingPhoto || _preparingVideoAudio) return;
     HapticFeedback.selectionClick();
     setState(() {
       _useSnapCameraKit = !_useSnapCameraKit;
       _latestCameraState = null;
       _lastAppliedFilterId = null;
+      _currentZoom = 0.0;
+      _showZoomBadge = false;
     });
     _showFilterNameBanner(
       _useSnapCameraKit ? 'عدسات سناب AR' : 'فلاتر الألوان',
@@ -140,6 +167,50 @@ class _CameraScreenState extends State<CameraScreen>
     });
   }
 
+  /// Temporarily boosts window brightness and lights a luminous white screen
+  /// overlay for Front Screen Flash (Selfie Flash), executes [captureAction],
+  /// then restores the user's normal screen brightness immediately.
+  Future<T> _runWithFrontScreenFlash<T>(Future<T> Function() captureAction) async {
+    await widget.deviceControlService.setMaxScreenBrightness();
+    if (mounted) {
+      setState(() => _showFrontScreenFlash = true);
+    }
+    // Brief pause so the bright white screen genuinely illuminates the face.
+    await Future<void>.delayed(const Duration(milliseconds: 260));
+    try {
+      return await captureAction();
+    } finally {
+      await Future<void>.delayed(const Duration(milliseconds: 90));
+      if (mounted) {
+        setState(() => _showFrontScreenFlash = false);
+      }
+      await widget.deviceControlService.restoreScreenBrightness();
+    }
+  }
+
+  void _showZoomIndicator(double linearZoom) {
+    _zoomBadgeTimer?.cancel();
+    setState(() {
+      _currentZoom = linearZoom.clamp(0.0, 1.0);
+      _showZoomBadge = true;
+    });
+    _zoomBadgeTimer = Timer(const Duration(milliseconds: 1100), () {
+      if (mounted && !_isRecordingVideo) {
+        setState(() => _showZoomBadge = false);
+      }
+    });
+  }
+
+  void _applyZoom(double linearZoom, {CameraState? colorCameraState}) {
+    final clamped = linearZoom.clamp(0.0, 1.0);
+    _showZoomIndicator(clamped);
+    if (_useSnapCameraKit) {
+      widget.snapCameraKitEngine.setZoom(clamped);
+    } else {
+      colorCameraState?.sensorConfig.setZoom(clamped);
+    }
+  }
+
   void _startRecordingProgressTimer(VoidCallback onMaxDuration) {
     final startedAt = DateTime.now();
     _recordingTimer?.cancel();
@@ -157,10 +228,12 @@ class _CameraScreenState extends State<CameraScreen>
     _recordingTimer?.cancel();
     _pendingVideoStart = false;
     _stoppingVideo = false;
+    _preparingVideoAudio = false;
     if (mounted) {
       setState(() {
         _isRecordingVideo = false;
         _recordingElapsed = Duration.zero;
+        _showZoomBadge = false;
       });
     }
   }
@@ -168,6 +241,16 @@ class _CameraScreenState extends State<CameraScreen>
   // ---------------------------------------------------------------------------
   // Snap Camera Kit AR Mode Actions
   // ---------------------------------------------------------------------------
+
+  Future<void> _handleSnapFlipCamera() async {
+    if (_isRecordingVideo) return;
+    HapticFeedback.selectionClick();
+    setState(() {
+      _cameraFlipTurns += 0.5;
+      _currentZoom = 0.0;
+    });
+    await widget.snapCameraKitEngine.switchCamera();
+  }
 
   Future<void> _handleSnapLensSelected(CameraFilter lens) async {
     final ok = await widget.snapCameraKitEngine.selectLens(lens);
@@ -180,12 +263,25 @@ class _CameraScreenState extends State<CameraScreen>
   }
 
   Future<void> _handleSnapPhotoCapture() async {
-    if (_isCapturingPhoto || _isRecordingVideo) return;
+    if (_isCapturingPhoto || _isRecordingVideo || _preparingVideoAudio) return;
     setState(() => _isCapturingPhoto = true);
-    _triggerShutterFlash();
+
+    final useSelfieFlash =
+        _snapFlashEnabled && widget.snapCameraKitEngine.facingFront;
 
     try {
-      final path = await widget.snapCameraKitEngine.takePhoto();
+      String? path;
+      if (useSelfieFlash) {
+        path = await _runWithFrontScreenFlash(() async {
+          unawaited(widget.soundService.playShutter());
+          return widget.snapCameraKitEngine.takePhoto();
+        });
+      } else {
+        unawaited(widget.soundService.playShutter());
+        _triggerShutterFlash();
+        path = await widget.snapCameraKitEngine.takePhoto();
+      }
+
       if (!mounted) return;
       if (path != null && path.isNotEmpty) {
         await _openPreview(
@@ -207,7 +303,14 @@ class _CameraScreenState extends State<CameraScreen>
   }
 
   Future<void> _handleSnapVideoStart() async {
-    if (_isRecordingVideo || _isCapturingPhoto) return;
+    if (_isRecordingVideo || _isCapturingPhoto || _preparingVideoAudio) return;
+    _preparingVideoAudio = true;
+
+    // Play start chime and wait 150ms BEFORE opening microphone so chime
+    // never enters the recorded video audio track.
+    await widget.soundService.playRecordStartAndWait();
+    if (!mounted || !_preparingVideoAudio) return;
+    _preparingVideoAudio = false;
 
     setState(() {
       _isRecordingVideo = true;
@@ -228,12 +331,17 @@ class _CameraScreenState extends State<CameraScreen>
   }
 
   Future<void> _handleSnapVideoStop() async {
+    if (_preparingVideoAudio && !_isRecordingVideo) {
+      _preparingVideoAudio = false;
+      return;
+    }
     if (!_isRecordingVideo || _stoppingVideo) return;
     _stoppingVideo = true;
     _recordingTimer?.cancel();
 
     final path = await widget.snapCameraKitEngine.stopVideoRecording();
     _resetRecordingState();
+    unawaited(widget.soundService.playRecordStop());
     if (!mounted) return;
 
     if (path != null && path.isNotEmpty) {
@@ -266,6 +374,22 @@ class _CameraScreenState extends State<CameraScreen>
   // ---------------------------------------------------------------------------
   // Color Filters Mode (CameraAwesome) Actions
   // ---------------------------------------------------------------------------
+
+  bool _isFrontSensor(CameraState state) {
+    final sensors = state.sensorConfig.sensors;
+    return sensors.isNotEmpty &&
+        sensors.first.position == SensorPosition.front;
+  }
+
+  Future<void> _handleColorFlipCamera(CameraState state) async {
+    if (_isRecordingVideo) return;
+    HapticFeedback.selectionClick();
+    setState(() {
+      _cameraFlipTurns += 0.5;
+      _currentZoom = 0.0;
+    });
+    await state.switchCameraSensor(aspectRatio: CameraAspectRatios.ratio_16_9);
+  }
 
   void _syncActiveFilter(CameraState state) {
     if (state is PreparingCameraState ||
@@ -303,7 +427,7 @@ class _CameraScreenState extends State<CameraScreen>
   }
 
   Future<void> _handleColorPhotoCapture(CameraState state) async {
-    if (_isCapturingPhoto || _isRecordingVideo) return;
+    if (_isCapturingPhoto || _isRecordingVideo || _preparingVideoAudio) return;
 
     if (state is! PhotoCameraState) {
       state.setState(CaptureMode.photo);
@@ -311,9 +435,11 @@ class _CameraScreenState extends State<CameraScreen>
     }
 
     setState(() => _isCapturingPhoto = true);
-    _triggerShutterFlash();
 
-    try {
+    final useSelfieFlash = _isFrontSensor(state) &&
+        state.sensorConfig.flashMode != FlashMode.none;
+
+    Future<void> executeTakePhoto() async {
       await state.takePhoto(
         onPhoto: (request) {
           final path = _extractFilePath(request);
@@ -332,6 +458,19 @@ class _CameraScreenState extends State<CameraScreen>
           if (mounted) _showToast('تعذر التقاط الصورة، حاول مرة أخرى');
         },
       );
+    }
+
+    try {
+      if (useSelfieFlash) {
+        await _runWithFrontScreenFlash(() async {
+          unawaited(widget.soundService.playShutter());
+          await executeTakePhoto();
+        });
+      } else {
+        unawaited(widget.soundService.playShutter());
+        _triggerShutterFlash();
+        await executeTakePhoto();
+      }
     } finally {
       if (mounted) {
         setState(() => _isCapturingPhoto = false);
@@ -339,14 +478,21 @@ class _CameraScreenState extends State<CameraScreen>
     }
   }
 
-  void _handleColorVideoStartRequest(CameraState state) {
-    if (_isRecordingVideo || _isCapturingPhoto) return;
+  Future<void> _handleColorVideoStartRequest(CameraState state) async {
+    if (_isRecordingVideo || _isCapturingPhoto || _preparingVideoAudio) return;
+    _preparingVideoAudio = true;
 
-    if (state is VideoCameraState) {
-      _beginColorVideoRecording(state);
-    } else if (state is PhotoCameraState) {
+    // Play start chime and wait 150ms BEFORE starting mic recording.
+    await widget.soundService.playRecordStartAndWait();
+    if (!mounted || !_preparingVideoAudio) return;
+    _preparingVideoAudio = false;
+
+    final current = _latestCameraState ?? state;
+    if (current is VideoCameraState) {
+      await _beginColorVideoRecording(current);
+    } else if (current is PhotoCameraState) {
       _pendingVideoStart = true;
-      state.setState(CaptureMode.video);
+      current.setState(CaptureMode.video);
     }
   }
 
@@ -375,6 +521,10 @@ class _CameraScreenState extends State<CameraScreen>
   }
 
   Future<void> _handleColorVideoStopRequest(CameraState? state) async {
+    if (_preparingVideoAudio && !_isRecordingVideo) {
+      _preparingVideoAudio = false;
+      return;
+    }
     if (_pendingVideoStart && !_isRecordingVideo) {
       _pendingVideoStart = false;
       if (state is VideoCameraState) {
@@ -394,6 +544,7 @@ class _CameraScreenState extends State<CameraScreen>
           onVideo: (request) {
             final path = _extractFilePath(request);
             _resetRecordingState();
+            unawaited(widget.soundService.playRecordStop());
             if (path != null && mounted) {
               _openPreview(
                 CapturedMedia(
@@ -514,7 +665,10 @@ class _CameraScreenState extends State<CameraScreen>
         : 0.0;
 
     return AnimatedBuilder(
-      animation: widget.snapCameraKitEngine,
+      animation: Listenable.merge([
+        widget.snapCameraKitEngine,
+        widget.soundService,
+      ]),
       builder: (context, _) {
         final engine = widget.snapCameraKitEngine;
 
@@ -532,12 +686,15 @@ class _CameraScreenState extends State<CameraScreen>
               creationParamsCodec: const StandardMessageCodec(),
             ),
 
-            // Double-tap anywhere to flip front/back camera
+            // Double-tap to flip camera + Pinch-to-Zoom gesture surface
             GestureDetector(
               behavior: HitTestBehavior.translucent,
-              onDoubleTap: () {
-                if (!_isRecordingVideo) {
-                  engine.switchCamera();
+              onDoubleTap: _handleSnapFlipCamera,
+              onScaleStart: (_) => _pinchBaseZoom = _currentZoom,
+              onScaleUpdate: (details) {
+                if (details.pointerCount >= 2) {
+                  final nextZoom = _pinchBaseZoom + ((details.scale - 1.0) * 0.55);
+                  _applyZoom(nextZoom);
                 }
               },
               child: const SizedBox.expand(),
@@ -551,20 +708,28 @@ class _CameraScreenState extends State<CameraScreen>
               left: 0,
               right: 0,
               child: TopControlsBar(
-                flashMode: FlashMode.none,
+                flashMode: _snapFlashEnabled ? FlashMode.on : FlashMode.none,
                 isRecording: _isRecordingVideo,
                 recordingElapsed: _recordingElapsed,
                 isRefreshingCloud: engine.isLoadingLenses,
                 isSnapArMode: true,
+                soundEnabled: widget.soundService.soundEnabled,
+                cameraFlipTurns: _cameraFlipTurns,
                 onToggleEngineMode: _toggleEngineMode,
-                onSwitchCamera: engine.switchCamera,
-                onCycleFlash: () {},
+                onToggleSound: widget.soundService.toggleSoundEnabled,
+                onSwitchCamera: _handleSnapFlipCamera,
+                onCycleFlash: () {
+                  HapticFeedback.selectionClick();
+                  setState(() => _snapFlashEnabled = !_snapFlashEnabled);
+                  _showFilterNameBanner(
+                    _snapFlashEnabled ? 'فلاش السيلفي مفعل' : 'الفلاش مغلق',
+                  );
+                },
                 onRefreshCloud: _handleSnapRefreshLenses,
                 onOpenSettings: _openQuickSettings,
               ),
             ),
 
-            // Subtle error hint if Snap portal applicationId/token needs activation
             if (engine.lastError != null && !engine.isLoadingLenses)
               Positioned(
                 top: 96,
@@ -591,9 +756,10 @@ class _CameraScreenState extends State<CameraScreen>
                 ),
               ),
 
+            _buildZoomBadge(),
             _buildCenterBanner(),
 
-            // Bottom Snap Lenses Carousel + Capture Button
+            // Bottom Snap Lenses Carousel + Capture Button (supports drag-to-zoom)
             Positioned(
               left: 0,
               right: 0,
@@ -625,6 +791,7 @@ class _CameraScreenState extends State<CameraScreen>
                         onPhotoTap: _handleSnapPhotoCapture,
                         onVideoStart: _handleSnapVideoStart,
                         onVideoStop: _handleSnapVideoStop,
+                        onZoomDragUpdate: (z) => _applyZoom(z),
                       ),
                     ],
                   ),
@@ -633,6 +800,7 @@ class _CameraScreenState extends State<CameraScreen>
             ),
 
             _buildShutterFlash(),
+            _buildFrontScreenFlashOverlay(),
           ],
         );
       },
@@ -690,18 +858,23 @@ class _CameraScreenState extends State<CameraScreen>
         : 0.0;
 
     return AnimatedBuilder(
-      animation: widget.filterEngine,
+      animation: Listenable.merge([
+        widget.filterEngine,
+        widget.soundService,
+      ]),
       builder: (context, _) {
         return Stack(
           fit: StackFit.expand,
           children: [
+            // Double-tap to flip camera + Pinch-to-Zoom
             GestureDetector(
               behavior: HitTestBehavior.translucent,
-              onDoubleTap: () {
-                if (!_isRecordingVideo) {
-                  cameraState.switchCameraSensor(
-                    aspectRatio: CameraAspectRatios.ratio_16_9,
-                  );
+              onDoubleTap: () => _handleColorFlipCamera(cameraState),
+              onScaleStart: (_) => _pinchBaseZoom = _currentZoom,
+              onScaleUpdate: (details) {
+                if (details.pointerCount >= 2) {
+                  final nextZoom = _pinchBaseZoom + ((details.scale - 1.0) * 0.55);
+                  _applyZoom(nextZoom, colorCameraState: cameraState);
                 }
               },
               child: const SizedBox.expand(),
@@ -730,13 +903,16 @@ class _CameraScreenState extends State<CameraScreen>
                         isRefreshingCloud:
                             widget.filterEngine.isRefreshingCloud,
                         isSnapArMode: false,
+                        soundEnabled: widget.soundService.soundEnabled,
+                        cameraFlipTurns: _cameraFlipTurns,
                         onToggleEngineMode: _toggleEngineMode,
-                        onSwitchCamera: () {
-                          cameraState.switchCameraSensor(
-                            aspectRatio: CameraAspectRatios.ratio_16_9,
-                          );
+                        onToggleSound: widget.soundService.toggleSoundEnabled,
+                        onSwitchCamera: () =>
+                            _handleColorFlipCamera(cameraState),
+                        onCycleFlash: () {
+                          HapticFeedback.selectionClick();
+                          sensorConfig.switchCameraFlash();
                         },
-                        onCycleFlash: sensorConfig.switchCameraFlash,
                         onRefreshCloud: _handleRefreshCloud,
                         onOpenSettings: _openQuickSettings,
                       );
@@ -746,6 +922,7 @@ class _CameraScreenState extends State<CameraScreen>
               ),
             ),
 
+            _buildZoomBadge(),
             _buildCenterBanner(),
 
             Positioned(
@@ -783,6 +960,8 @@ class _CameraScreenState extends State<CameraScreen>
                             _handleColorVideoStartRequest(cameraState),
                         onVideoStop: () =>
                             _handleColorVideoStopRequest(cameraState),
+                        onZoomDragUpdate: (z) =>
+                            _applyZoom(z, colorCameraState: cameraState),
                       ),
                     ],
                   ),
@@ -791,6 +970,7 @@ class _CameraScreenState extends State<CameraScreen>
             ),
 
             _buildShutterFlash(),
+            _buildFrontScreenFlashOverlay(),
           ],
         );
       },
@@ -842,6 +1022,41 @@ class _CameraScreenState extends State<CameraScreen>
     ];
   }
 
+  Widget _buildZoomBadge() {
+    final zoomDisplay = (1.0 + (_currentZoom * 4.0)).toStringAsFixed(1);
+    return Positioned(
+      bottom: 222,
+      left: 0,
+      right: 0,
+      child: IgnorePointer(
+        child: Center(
+          child: AnimatedOpacity(
+            opacity: _showZoomBadge ? 1.0 : 0.0,
+            duration: const Duration(milliseconds: 180),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+              decoration: BoxDecoration(
+                color: Colors.black.withValues(alpha: 0.62),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(
+                  color: AppTheme.snapYellow.withValues(alpha: 0.65),
+                ),
+              ),
+              child: Text(
+                '${zoomDisplay}x',
+                style: const TextStyle(
+                  color: AppTheme.snapYellow,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildCenterBanner() {
     return Center(
       child: IgnorePointer(
@@ -878,6 +1093,28 @@ class _CameraScreenState extends State<CameraScreen>
         opacity: _showShutterFlash ? 0.45 : 0.0,
         duration: const Duration(milliseconds: 120),
         child: const ColoredBox(color: Colors.white),
+      ),
+    );
+  }
+
+  /// Luminous pure-white screen flash overlay for Front Camera Selfies.
+  Widget _buildFrontScreenFlashOverlay() {
+    return IgnorePointer(
+      child: AnimatedOpacity(
+        opacity: _showFrontScreenFlash ? 0.96 : 0.0,
+        duration: const Duration(milliseconds: 90),
+        child: const DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: RadialGradient(
+              radius: 1.15,
+              colors: [
+                Color(0xFFFFFFFF),
+                Color(0xFFFFFBF2),
+              ],
+            ),
+          ),
+          child: SizedBox.expand(),
+        ),
       ),
     );
   }

@@ -1,14 +1,13 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
 
 import '../core/app_theme.dart';
 
 /// Snapchat-inspired central capture button:
 /// - Single tap: captures a photo.
-/// - Long press: starts video recording with an animated circular progress ring,
-///   and stops recording on release.
+/// - Long press: starts video recording with an animated circular progress ring.
+/// - Drag up/down while holding: smoothly zooms camera in/out (`0.0` .. `1.0`).
 class CaptureButton extends StatefulWidget {
   const CaptureButton({
     super.key,
@@ -18,6 +17,7 @@ class CaptureButton extends StatefulWidget {
     required this.onPhotoTap,
     required this.onVideoStart,
     required this.onVideoStop,
+    this.onZoomDragUpdate,
   });
 
   final bool isRecording;
@@ -32,26 +32,41 @@ class CaptureButton extends StatefulWidget {
   final VoidCallback onVideoStart;
   final VoidCallback onVideoStop;
 
+  /// Emits normalized linear zoom (`0.0` .. `1.0`) while dragging vertically
+  /// during a long-press video recording.
+  final ValueChanged<double>? onZoomDragUpdate;
+
   @override
   State<CaptureButton> createState() => _CaptureButtonState();
 }
 
 class _CaptureButtonState extends State<CaptureButton> {
+  static const double _maxDragDistancePx = 260.0;
+
   bool _isPressed = false;
   bool _longPressActive = false;
+  double _longPressStartGlobalY = 0.0;
 
   void _handleTap() {
     if (widget.isBusy || widget.isRecording) return;
-    HapticFeedback.lightImpact();
     widget.onPhotoTap();
   }
 
-  void _handleLongPressStart(LongPressStartDetails _) {
+  void _handleLongPressStart(LongPressStartDetails details) {
     if (widget.isBusy) return;
     _longPressActive = true;
+    _longPressStartGlobalY = details.globalPosition.dy;
     setState(() => _isPressed = true);
-    HapticFeedback.mediumImpact();
     widget.onVideoStart();
+  }
+
+  void _handleLongPressMoveUpdate(LongPressMoveUpdateDetails details) {
+    if (!_longPressActive) return;
+    // Dragging UP produces positive delta -> Zoom In (0.0 .. 1.0).
+    // Dragging DOWN reduces zoom smoothly back toward 0.0.
+    final upwardDelta = _longPressStartGlobalY - details.globalPosition.dy;
+    final linearZoom = (upwardDelta / _maxDragDistancePx).clamp(0.0, 1.0);
+    widget.onZoomDragUpdate?.call(linearZoom);
   }
 
   void _handleLongPressEnd(LongPressEndDetails _) {
@@ -79,6 +94,7 @@ class _CaptureButtonState extends State<CaptureButton> {
       onTapCancel: () => setState(() => _isPressed = false),
       onTap: _handleTap,
       onLongPressStart: _handleLongPressStart,
+      onLongPressMoveUpdate: _handleLongPressMoveUpdate,
       onLongPressEnd: _handleLongPressEnd,
       onLongPressCancel: _handleLongPressCancel,
       child: AnimatedContainer(

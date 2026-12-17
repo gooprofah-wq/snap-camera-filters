@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:snap_nadeen/core/filter_presets.dart';
 import 'package:snap_nadeen/models/camera_filter.dart';
@@ -54,5 +57,26 @@ void main() {
       filter.iconUrl,
       'https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/icons/cloud_custom.png',
     );
+  });
+
+  test('GitHub filters.json catalog contains 35 valid cloud filters with 20-value matrices', () {
+    final catalogFile = File('filters.json');
+    expect(catalogFile.existsSync(), isTrue);
+
+    final decoded = jsonDecode(catalogFile.readAsStringSync()) as Map<String, dynamic>;
+    final entries = decoded['filters'] as List<dynamic>;
+    expect(entries.length, 35);
+
+    for (final raw in entries) {
+      final entry = raw as Map<String, dynamic>;
+      final id = entry['id'] as String;
+      final relPath = entry['downloadUrl'] as String;
+      final payloadFile = File(relPath);
+      expect(payloadFile.existsSync(), isTrue, reason: 'Missing $relPath');
+
+      final payload = jsonDecode(payloadFile.readAsStringSync()) as Map<String, dynamic>;
+      expect(payload['id'], id);
+      expect((payload['matrix'] as List<dynamic>).length, 20);
+    }
   });
 }

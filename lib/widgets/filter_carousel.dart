@@ -1,13 +1,14 @@
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/app_theme.dart';
 import '../models/camera_filter.dart';
 
 /// Horizontal scrollable carousel showing built-in offline filters and cloud
-/// filters with download badges & live progress rings.
-class FilterCarousel extends StatelessWidget {
+/// filters with download badges, progress rings, and tactile selection haptics.
+class FilterCarousel extends StatefulWidget {
   const FilterCarousel({
     super.key,
     required this.filters,
@@ -20,24 +21,49 @@ class FilterCarousel extends StatelessWidget {
   final ValueChanged<CameraFilter> onSelectFilter;
 
   @override
+  State<FilterCarousel> createState() => _FilterCarouselState();
+}
+
+class _FilterCarouselState extends State<FilterCarousel> {
+  static const double _itemExtent = 84.0;
+  int _lastScrollTickIndex = -1;
+
+  bool _handleScrollNotification(ScrollNotification notification) {
+    if (notification is ScrollUpdateNotification) {
+      final index = (notification.metrics.pixels / _itemExtent).round();
+      if (index != _lastScrollTickIndex && index >= 0) {
+        _lastScrollTickIndex = index;
+        HapticFeedback.selectionClick();
+      }
+    }
+    return false;
+  }
+
+  @override
   Widget build(BuildContext context) {
     return SizedBox(
       height: 98,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        physics: const BouncingScrollPhysics(),
-        padding: const EdgeInsets.symmetric(horizontal: 18),
-        itemCount: filters.length,
-        separatorBuilder: (_, _) => const SizedBox(width: 14),
-        itemBuilder: (context, index) {
-          final filter = filters[index];
-          final isSelected = filter.id == activeFilterId;
-          return _FilterChipItem(
-            filter: filter,
-            isSelected: isSelected,
-            onTap: () => onSelectFilter(filter),
-          );
-        },
+      child: NotificationListener<ScrollNotification>(
+        onNotification: _handleScrollNotification,
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          physics: const BouncingScrollPhysics(),
+          padding: const EdgeInsets.symmetric(horizontal: 18),
+          itemCount: widget.filters.length,
+          separatorBuilder: (_, _) => const SizedBox(width: 14),
+          itemBuilder: (context, index) {
+            final filter = widget.filters[index];
+            final isSelected = filter.id == widget.activeFilterId;
+            return _FilterChipItem(
+              filter: filter,
+              isSelected: isSelected,
+              onTap: () {
+                HapticFeedback.selectionClick();
+                widget.onSelectFilter(filter);
+              },
+            );
+          },
+        ),
       ),
     );
   }
