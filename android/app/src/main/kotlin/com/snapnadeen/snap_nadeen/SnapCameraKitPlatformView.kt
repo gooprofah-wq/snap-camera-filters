@@ -21,7 +21,6 @@ import android.view.ViewStub
 import android.widget.FrameLayout
 import androidx.lifecycle.LifecycleOwner
 import com.snap.camerakit.Session
-import com.snap.camerakit.configureLenses
 import com.snap.camerakit.invoke
 import com.snap.camerakit.lenses.LensesComponent
 import com.snap.camerakit.lenses.apply
@@ -210,11 +209,6 @@ class SnapCameraKitPlatformView(
                 }
                 imageProcessorSource(source)
                 attachTo(cameraKitViewStub, false)
-                configureLenses {
-                    configureCarousel { config ->
-                        config.enabled = false
-                    }
-                }
                 handleErrorsWith { error ->
                     val errText = error.localizedMessage ?: error.message ?: error.javaClass.simpleName
                     Log.e(TAG, "Snap Camera Kit Session error: $errText", error)
