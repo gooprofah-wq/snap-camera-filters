@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "environment": "local_mock_server",
+  "updatedAt": "2026-12-17T00:00:00Z",
+  "filters": [
+    {
+      "id": "local_srv_sunset",
+      "name": "غروب سحابي",
+      "engineType": "colorMatrix",
+      "icon": "sunset",
+      "sizeKb": 1,
+      "previewColors": ["#FF5F6D", "#FFC371"],
+      "downloadUrl": "filters/local_srv_sunset.json"
+    },
+    {
+      "id": "local_srv_arctic",
+      "name": "ثلجي سحابي",
+      "engineType": "colorMatrix",
+      "icon": "snowflake",
+      "sizeKb": 1,
+      "previewColors": ["#74EBD5", "#9FACE6"],
+      "downloadUrl": "filters/local_srv_arctic.json"
+    },
+    {
+      "id": "local_srv_vintage",
+      "name": "فيلم كلاسيك",
+      "engineType": "colorMatrix",
+      "icon": "film",
+      "sizeKb": 1,
+      "previewColors": ["#D4A373", "#6B4F4F"],
+      "downloadUrl": "filters/local_srv_vintage.json"
+    },
+    {
+      "id": "local_srv_neon",
+      "name": "نيون سحابي",
+      "engineType": "colorMatrix",
+      "icon": "bolt",
+      "sizeKb": 1,
+      "previewColors": ["#F953C6", "#00D2FF"],
+      "downloadUrl": "filters/local_srv_neon.json"
+    },
+    {
+      "id": "local_srv_rose",
+      "name": "مخمل وردي",
+      "engineType": "colorMatrix",
+      "icon": "flower",
+      "sizeKb": 1,
+      "previewColors": ["#FF9A9E", "#FECFEF"],
+      "downloadUrl": "filters/local_srv_rose.json"
+    }
+  ]
+}

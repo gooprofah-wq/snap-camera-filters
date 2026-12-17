@@ -3,8 +3,8 @@ import 'package:snap_nadeen/core/filter_presets.dart';
 import 'package:snap_nadeen/models/camera_filter.dart';
 
 void main() {
-  test('built-in offline presets include Original + 5 color/lighting filters', () {
-    expect(FilterPresets.builtInFilters.length, 6);
+  test('built-in offline presets include Original + 6 color/lighting filters', () {
+    expect(FilterPresets.builtInFilters.length, 7);
     expect(FilterPresets.builtInFilters.first.id, FilterPresets.noneId);
     for (final filter in FilterPresets.builtInFilters) {
       expect(filter.isLocal, isTrue);

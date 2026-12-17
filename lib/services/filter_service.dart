@@ -134,15 +134,14 @@ class FilterService extends FilterEngine {
           AppConstants.mockCatalogAssetPath,
         );
         _isUsingMockCatalog = true;
-        _lastCloudMessage = 'وضع الكتالوج التجريبي (جاهز لرابط GitHub)';
+        _lastCloudMessage = 'وضع الكتالوج التجريبي (جاهز لرابط السيرفر)';
       } else {
-        final response = await _dio.get<dynamic>(
-          _catalogUrl,
-          options: Options(responseType: ResponseType.plain),
-        );
-        catalogJsonString = response.data.toString();
+        catalogJsonString = await _fetchCatalogWithLocalFallback();
         _isUsingMockCatalog = false;
-        _lastCloudMessage = 'تم تحديث الفلاتر السحابية';
+        final isLocalServer = _catalogUrl.startsWith('http://');
+        _lastCloudMessage = isLocalServer
+            ? 'تم الاتصال بالسيرفر المحلي وتحديث الفلاتر'
+            : 'تم تحديث الفلاتر السحابية من GitHub';
       }
 
       await _prefs?.setString(
@@ -170,6 +169,28 @@ class FilterService extends FilterEngine {
     } finally {
       _isRefreshingCloud = false;
       notifyListeners();
+    }
+  }
+
+  Future<String> _fetchCatalogWithLocalFallback() async {
+    try {
+      final response = await _dio.get<dynamic>(
+        _catalogUrl,
+        options: Options(responseType: ResponseType.plain),
+      );
+      return response.data.toString();
+    } catch (_) {
+      // On Android Emulator, if LAN Wi-Fi IP is blocked by host firewall,
+      // transparently retry the emulator host alias (10.0.2.2:8000).
+      if (_catalogUrl == AppConstants.localWifiCatalogUrl) {
+        final emulatorResponse = await _dio.get<dynamic>(
+          AppConstants.localEmulatorCatalogUrl,
+          options: Options(responseType: ResponseType.plain),
+        );
+        _catalogUrl = AppConstants.localEmulatorCatalogUrl;
+        return emulatorResponse.data.toString();
+      }
+      rethrow;
     }
   }
 

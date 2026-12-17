@@ -87,5 +87,19 @@ abstract final class FilterPresets {
         0.00, 0.00, 0.00, 1.0, 0.0,
       ],
     ),
+    // 6. Clean luminous portrait glow
+    const CameraFilter(
+      id: 'local_pure_radiance',
+      name: 'إشراقة نقية',
+      source: FilterSource.local,
+      previewColors: [Color(0xFFFFF3B0), Color(0xFF7BDFF2)],
+      iconName: 'sparkles',
+      matrix: [
+        1.10, 0.04, 0.02, 0.0, 14.0,
+        0.02, 1.10, 0.02, 0.0, 12.0,
+        0.02, 0.04, 1.12, 0.0, 10.0,
+        0.00, 0.00, 0.00, 1.0, 0.0,
+      ],
+    ),
   ];
 }

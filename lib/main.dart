@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'core/app_constants.dart';
 import 'core/app_theme.dart';
@@ -7,6 +7,7 @@ import 'screens/camera_screen.dart';
 import 'services/filter_service.dart';
 import 'services/media_storage_service.dart';
 import 'services/permission_service.dart';
+import 'services/snap_camera_kit_engine.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -29,9 +30,12 @@ Future<void> main() async {
   final filterService = FilterService();
   await filterService.initialize();
 
+  final snapCameraKitEngine = SnapCameraKitEngine();
+
   runApp(
     SnapNadeenApp(
       filterService: filterService,
+      snapCameraKitEngine: snapCameraKitEngine,
       permissionService: const PermissionService(),
       mediaStorageService: const MediaStorageService(),
     ),
@@ -42,11 +46,13 @@ class SnapNadeenApp extends StatelessWidget {
   const SnapNadeenApp({
     super.key,
     required this.filterService,
+    required this.snapCameraKitEngine,
     required this.permissionService,
     required this.mediaStorageService,
   });
 
   final FilterService filterService;
+  final SnapCameraKitEngine snapCameraKitEngine;
   final PermissionService permissionService;
   final MediaStorageService mediaStorageService;
 
@@ -64,6 +70,7 @@ class SnapNadeenApp extends StatelessWidget {
       },
       home: CameraScreen(
         filterEngine: filterService,
+        snapCameraKitEngine: snapCameraKitEngine,
         permissionService: permissionService,
         mediaStorageService: mediaStorageService,
       ),

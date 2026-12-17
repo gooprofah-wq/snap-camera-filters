@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:camerawesome/camerawesome_plugin.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/app_constants.dart';
@@ -10,6 +11,7 @@ import '../models/captured_media.dart';
 import '../services/filter_engine.dart';
 import '../services/media_storage_service.dart';
 import '../services/permission_service.dart';
+import '../services/snap_camera_kit_engine.dart';
 import '../widgets/capture_button.dart';
 import '../widgets/filter_carousel.dart';
 import '../widgets/permission_gate_view.dart';
@@ -17,17 +19,20 @@ import '../widgets/quick_settings_sheet.dart';
 import '../widgets/top_controls_bar.dart';
 import 'preview_screen.dart';
 
-/// Full-screen Snapchat-like Android camera experience with hybrid offline/cloud
-/// filters, tap-to-photo, long-press-to-video, and instant preview handoff.
+/// Full-screen Snapchat-like Android camera supporting:
+/// 1. Native Snap Camera Kit AR Lenses via `AndroidView` + `MethodChannel` (default).
+/// 2. Hybrid offline + cloud color filters via `camerawesome` (one-tap mode toggle).
 class CameraScreen extends StatefulWidget {
   const CameraScreen({
     super.key,
     required this.filterEngine,
+    required this.snapCameraKitEngine,
     required this.permissionService,
     required this.mediaStorageService,
   });
 
   final FilterEngine filterEngine;
+  final SnapCameraKitEngine snapCameraKitEngine;
   final PermissionService permissionService;
   final MediaStorageService mediaStorageService;
 
@@ -40,6 +45,9 @@ class _CameraScreenState extends State<CameraScreen>
   bool _checkingPermissions = true;
   bool _hasPermissions = false;
   bool _isPermanentlyDenied = false;
+
+  /// Defaults to real Snap Camera Kit AR Lenses mode.
+  bool _useSnapCameraKit = true;
 
   CameraState? _latestCameraState;
   String? _lastAppliedFilterId;
@@ -100,6 +108,165 @@ class _CameraScreenState extends State<CameraScreen>
     });
   }
 
+  void _toggleEngineMode() {
+    if (_isRecordingVideo || _isCapturingPhoto) return;
+    HapticFeedback.selectionClick();
+    setState(() {
+      _useSnapCameraKit = !_useSnapCameraKit;
+      _latestCameraState = null;
+      _lastAppliedFilterId = null;
+    });
+    _showFilterNameBanner(
+      _useSnapCameraKit ? 'عدسات سناب AR' : 'فلاتر الألوان',
+    );
+  }
+
+  void _showFilterNameBanner(String name) {
+    _filterBannerTimer?.cancel();
+    setState(() => _activeFilterBanner = name);
+    _filterBannerTimer = Timer(const Duration(milliseconds: 1400), () {
+      if (mounted) {
+        setState(() => _activeFilterBanner = null);
+      }
+    });
+  }
+
+  void _triggerShutterFlash() {
+    setState(() => _showShutterFlash = true);
+    Future<void>.delayed(const Duration(milliseconds: 130), () {
+      if (mounted) {
+        setState(() => _showShutterFlash = false);
+      }
+    });
+  }
+
+  void _startRecordingProgressTimer(VoidCallback onMaxDuration) {
+    final startedAt = DateTime.now();
+    _recordingTimer?.cancel();
+    _recordingTimer = Timer.periodic(const Duration(milliseconds: 50), (_) {
+      if (!mounted) return;
+      final elapsed = DateTime.now().difference(startedAt);
+      setState(() => _recordingElapsed = elapsed);
+      if (elapsed >= AppConstants.maxVideoDuration) {
+        onMaxDuration();
+      }
+    });
+  }
+
+  void _resetRecordingState() {
+    _recordingTimer?.cancel();
+    _pendingVideoStart = false;
+    _stoppingVideo = false;
+    if (mounted) {
+      setState(() {
+        _isRecordingVideo = false;
+        _recordingElapsed = Duration.zero;
+      });
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Snap Camera Kit AR Mode Actions
+  // ---------------------------------------------------------------------------
+
+  Future<void> _handleSnapLensSelected(CameraFilter lens) async {
+    final ok = await widget.snapCameraKitEngine.selectLens(lens);
+    if (!mounted) return;
+    if (ok) {
+      _showFilterNameBanner(lens.name);
+    } else {
+      _showToast('تعذر تطبيق العدسة حالياً، حاول مرة أخرى');
+    }
+  }
+
+  Future<void> _handleSnapPhotoCapture() async {
+    if (_isCapturingPhoto || _isRecordingVideo) return;
+    setState(() => _isCapturingPhoto = true);
+    _triggerShutterFlash();
+
+    try {
+      final path = await widget.snapCameraKitEngine.takePhoto();
+      if (!mounted) return;
+      if (path != null && path.isNotEmpty) {
+        await _openPreview(
+          CapturedMedia(
+            filePath: path,
+            isVideo: false,
+            capturedAt: DateTime.now(),
+            filterName: widget.snapCameraKitEngine.activeLens.name,
+          ),
+        );
+      } else {
+        _showToast('تعذر التقاط الصورة، تأكد من جاهزية الكاميرا');
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isCapturingPhoto = false);
+      }
+    }
+  }
+
+  Future<void> _handleSnapVideoStart() async {
+    if (_isRecordingVideo || _isCapturingPhoto) return;
+
+    setState(() {
+      _isRecordingVideo = true;
+      _stoppingVideo = false;
+      _recordingElapsed = Duration.zero;
+    });
+
+    final started = await widget.snapCameraKitEngine.startVideoRecording();
+    if (!mounted) return;
+
+    if (!started) {
+      _resetRecordingState();
+      _showToast('تعذر بدء تسجيل الفيديو');
+      return;
+    }
+
+    _startRecordingProgressTimer(_handleSnapVideoStop);
+  }
+
+  Future<void> _handleSnapVideoStop() async {
+    if (!_isRecordingVideo || _stoppingVideo) return;
+    _stoppingVideo = true;
+    _recordingTimer?.cancel();
+
+    final path = await widget.snapCameraKitEngine.stopVideoRecording();
+    _resetRecordingState();
+    if (!mounted) return;
+
+    if (path != null && path.isNotEmpty) {
+      await _openPreview(
+        CapturedMedia(
+          filePath: path,
+          isVideo: true,
+          capturedAt: DateTime.now(),
+          filterName: widget.snapCameraKitEngine.activeLens.name,
+        ),
+      );
+    } else {
+      _showToast('مدة الفيديو قصيرة جداً أو تعذر الحفظ');
+    }
+  }
+
+  Future<void> _handleSnapRefreshLenses() async {
+    await widget.snapCameraKitEngine.refreshLenses();
+    if (!mounted) return;
+    final count = widget.snapCameraKitEngine.lenses.length - 1;
+    if (count > 0) {
+      _showToast('تم تحميل $count عدسات من Snap Camera Kit');
+    } else if (widget.snapCameraKitEngine.lastError != null) {
+      _showToast(widget.snapCameraKitEngine.lastError!);
+    } else {
+      _showToast('جاري مزامنة عدسات سناب...');
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Color Filters Mode (CameraAwesome) Actions
+  // ---------------------------------------------------------------------------
+
   void _syncActiveFilter(CameraState state) {
     if (state is PreparingCameraState ||
         state is VideoRecordingCameraState ||
@@ -117,7 +284,7 @@ class _CameraScreenState extends State<CameraScreen>
     });
   }
 
-  Future<void> _handleFilterSelected(
+  Future<void> _handleColorFilterSelected(
     CameraState state,
     CameraFilter filter,
   ) async {
@@ -135,17 +302,7 @@ class _CameraScreenState extends State<CameraScreen>
     _showFilterNameBanner(selected.name);
   }
 
-  void _showFilterNameBanner(String name) {
-    _filterBannerTimer?.cancel();
-    setState(() => _activeFilterBanner = name);
-    _filterBannerTimer = Timer(const Duration(milliseconds: 1400), () {
-      if (mounted) {
-        setState(() => _activeFilterBanner = null);
-      }
-    });
-  }
-
-  Future<void> _handlePhotoCapture(CameraState state) async {
+  Future<void> _handleColorPhotoCapture(CameraState state) async {
     if (_isCapturingPhoto || _isRecordingVideo) return;
 
     if (state is! PhotoCameraState) {
@@ -153,16 +310,8 @@ class _CameraScreenState extends State<CameraScreen>
       return;
     }
 
-    setState(() {
-      _isCapturingPhoto = true;
-      _showShutterFlash = true;
-    });
-
-    Future<void>.delayed(const Duration(milliseconds: 130), () {
-      if (mounted) {
-        setState(() => _showShutterFlash = false);
-      }
-    });
+    setState(() => _isCapturingPhoto = true);
+    _triggerShutterFlash();
 
     try {
       await state.takePhoto(
@@ -190,18 +339,18 @@ class _CameraScreenState extends State<CameraScreen>
     }
   }
 
-  void _handleVideoStartRequest(CameraState state) {
+  void _handleColorVideoStartRequest(CameraState state) {
     if (_isRecordingVideo || _isCapturingPhoto) return;
 
     if (state is VideoCameraState) {
-      _beginVideoRecording(state);
+      _beginColorVideoRecording(state);
     } else if (state is PhotoCameraState) {
       _pendingVideoStart = true;
       state.setState(CaptureMode.video);
     }
   }
 
-  Future<void> _beginVideoRecording(VideoCameraState state) async {
+  Future<void> _beginColorVideoRecording(VideoCameraState state) async {
     if (_isRecordingVideo) return;
     _pendingVideoStart = false;
 
@@ -211,17 +360,9 @@ class _CameraScreenState extends State<CameraScreen>
       _recordingElapsed = Duration.zero;
     });
 
-    final startedAt = DateTime.now();
-    _recordingTimer?.cancel();
-    _recordingTimer = Timer.periodic(const Duration(milliseconds: 50), (_) {
-      if (!mounted) return;
-      final elapsed = DateTime.now().difference(startedAt);
-      setState(() => _recordingElapsed = elapsed);
-
-      if (elapsed >= AppConstants.maxVideoDuration) {
-        _handleVideoStopRequest(_latestCameraState);
-      }
-    });
+    _startRecordingProgressTimer(
+      () => _handleColorVideoStopRequest(_latestCameraState),
+    );
 
     try {
       await state.startRecording();
@@ -233,8 +374,7 @@ class _CameraScreenState extends State<CameraScreen>
     }
   }
 
-  Future<void> _handleVideoStopRequest(CameraState? state) async {
-    // User released finger before camera finished switching into VideoCameraState.
+  Future<void> _handleColorVideoStopRequest(CameraState? state) async {
     if (_pendingVideoStart && !_isRecordingVideo) {
       _pendingVideoStart = false;
       if (state is VideoCameraState) {
@@ -278,18 +418,6 @@ class _CameraScreenState extends State<CameraScreen>
     }
   }
 
-  void _resetRecordingState() {
-    _recordingTimer?.cancel();
-    _pendingVideoStart = false;
-    _stoppingVideo = false;
-    if (mounted) {
-      setState(() {
-        _isRecordingVideo = false;
-        _recordingElapsed = Duration.zero;
-      });
-    }
-  }
-
   Future<void> _openPreview(CapturedMedia media) async {
     await Navigator.of(context).push(
       PageRouteBuilder<void>(
@@ -306,12 +434,13 @@ class _CameraScreenState extends State<CameraScreen>
     );
 
     if (!mounted) return;
-    // Restore photo mode & re-apply the active filter when returning from Preview.
-    final current = _latestCameraState;
-    if (current is VideoCameraState) {
-      current.setState(CaptureMode.photo);
+    if (!_useSnapCameraKit) {
+      final current = _latestCameraState;
+      if (current is VideoCameraState) {
+        current.setState(CaptureMode.photo);
+      }
+      _lastAppliedFilterId = null;
     }
-    _lastAppliedFilterId = null;
   }
 
   String? _extractFilePath(CaptureRequest request) {
@@ -372,52 +501,189 @@ class _CameraScreenState extends State<CameraScreen>
 
     return Scaffold(
       backgroundColor: Colors.black,
-      body: CameraAwesomeBuilder.custom(
-        previewFit: CameraPreviewFit.cover,
-        sensorConfig: SensorConfig.single(
-          sensor: Sensor.position(SensorPosition.back),
-          flashMode: FlashMode.none,
-          aspectRatio: CameraAspectRatios.ratio_16_9,
-        ),
-        saveConfig: SaveConfig.photoAndVideo(
-          initialCaptureMode: CaptureMode.photo,
-          mirrorFrontCamera: true,
-          photoPathBuilder: (sensors) =>
-              widget.mediaStorageService.buildTempCaptureRequest(
-                sensors: sensors,
-                isVideo: false,
-              ),
-          videoPathBuilder: (sensors) =>
-              widget.mediaStorageService.buildTempCaptureRequest(
-                sensors: sensors,
-                isVideo: true,
-              ),
-        ),
-        filter: widget.filterEngine.activeAwesomeFilter,
-        progressIndicator: const Center(
-          child: CircularProgressIndicator(color: AppTheme.snapYellow),
-        ),
-        builder: (cameraState, preview) {
-          _latestCameraState = cameraState;
-
-          // Complete deferred video start right after switching into VideoCameraState.
-          if (_pendingVideoStart && cameraState is VideoCameraState) {
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (mounted && _pendingVideoStart) {
-                _beginVideoRecording(cameraState);
-              }
-            });
-          }
-
-          _syncActiveFilter(cameraState);
-
-          return _buildCameraOverlay(cameraState);
-        },
-      ),
+      body: _useSnapCameraKit
+          ? _buildSnapCameraKitView()
+          : _buildColorFiltersCameraView(),
     );
   }
 
-  Widget _buildCameraOverlay(CameraState cameraState) {
+  Widget _buildSnapCameraKitView() {
+    final progress = AppConstants.maxVideoDuration.inMilliseconds > 0
+        ? _recordingElapsed.inMilliseconds /
+            AppConstants.maxVideoDuration.inMilliseconds
+        : 0.0;
+
+    return AnimatedBuilder(
+      animation: widget.snapCameraKitEngine,
+      builder: (context, _) {
+        final engine = widget.snapCameraKitEngine;
+
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            // Native Snap Camera Kit live AR preview
+            AndroidView(
+              viewType: AppConstants.snapCameraKitViewType,
+              layoutDirection: TextDirection.ltr,
+              creationParams: <String, dynamic>{
+                'lensGroupId': engine.lensGroupId,
+                'facingFront': engine.facingFront,
+              },
+              creationParamsCodec: const StandardMessageCodec(),
+            ),
+
+            // Double-tap anywhere to flip front/back camera
+            GestureDetector(
+              behavior: HitTestBehavior.translucent,
+              onDoubleTap: () {
+                if (!_isRecordingVideo) {
+                  engine.switchCamera();
+                }
+              },
+              child: const SizedBox.expand(),
+            ),
+
+            ..._buildVignettes(),
+
+            // Floating Top Controls Bar
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: TopControlsBar(
+                flashMode: FlashMode.none,
+                isRecording: _isRecordingVideo,
+                recordingElapsed: _recordingElapsed,
+                isRefreshingCloud: engine.isLoadingLenses,
+                isSnapArMode: true,
+                onToggleEngineMode: _toggleEngineMode,
+                onSwitchCamera: engine.switchCamera,
+                onCycleFlash: () {},
+                onRefreshCloud: _handleSnapRefreshLenses,
+                onOpenSettings: _openQuickSettings,
+              ),
+            ),
+
+            // Subtle error hint if Snap portal applicationId/token needs activation
+            if (engine.lastError != null && !engine.isLoadingLenses)
+              Positioned(
+                top: 96,
+                left: 20,
+                right: 20,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: 0.72),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: Colors.amberAccent),
+                  ),
+                  child: Text(
+                    engine.lastError!,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: Colors.amberAccent,
+                      fontSize: 12,
+                    ),
+                  ),
+                ),
+              ),
+
+            _buildCenterBanner(),
+
+            // Bottom Snap Lenses Carousel + Capture Button
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 18),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      AnimatedOpacity(
+                        opacity: _isRecordingVideo ? 0.0 : 1.0,
+                        duration: const Duration(milliseconds: 180),
+                        child: IgnorePointer(
+                          ignoring: _isRecordingVideo,
+                          child: FilterCarousel(
+                            filters: engine.lenses,
+                            activeFilterId: engine.activeLensId,
+                            onSelectFilter: _handleSnapLensSelected,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      CaptureButton(
+                        isRecording: _isRecordingVideo,
+                        recordingProgress: progress,
+                        isBusy: _isCapturingPhoto,
+                        onPhotoTap: _handleSnapPhotoCapture,
+                        onVideoStart: _handleSnapVideoStart,
+                        onVideoStop: _handleSnapVideoStop,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+
+            _buildShutterFlash(),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildColorFiltersCameraView() {
+    return CameraAwesomeBuilder.custom(
+      previewFit: CameraPreviewFit.cover,
+      sensorConfig: SensorConfig.single(
+        sensor: Sensor.position(SensorPosition.back),
+        flashMode: FlashMode.none,
+        aspectRatio: CameraAspectRatios.ratio_16_9,
+      ),
+      saveConfig: SaveConfig.photoAndVideo(
+        initialCaptureMode: CaptureMode.photo,
+        mirrorFrontCamera: true,
+        photoPathBuilder: (sensors) =>
+            widget.mediaStorageService.buildTempCaptureRequest(
+              sensors: sensors,
+              isVideo: false,
+            ),
+        videoPathBuilder: (sensors) =>
+            widget.mediaStorageService.buildTempCaptureRequest(
+              sensors: sensors,
+              isVideo: true,
+            ),
+      ),
+      filter: widget.filterEngine.activeAwesomeFilter,
+      progressIndicator: const Center(
+        child: CircularProgressIndicator(color: AppTheme.snapYellow),
+      ),
+      builder: (cameraState, preview) {
+        _latestCameraState = cameraState;
+
+        if (_pendingVideoStart && cameraState is VideoCameraState) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted && _pendingVideoStart) {
+              _beginColorVideoRecording(cameraState);
+            }
+          });
+        }
+
+        _syncActiveFilter(cameraState);
+
+        return _buildColorCameraOverlay(cameraState);
+      },
+    );
+  }
+
+  Widget _buildColorCameraOverlay(CameraState cameraState) {
     final progress = AppConstants.maxVideoDuration.inMilliseconds > 0
         ? _recordingElapsed.inMilliseconds /
             AppConstants.maxVideoDuration.inMilliseconds
@@ -429,7 +695,6 @@ class _CameraScreenState extends State<CameraScreen>
         return Stack(
           fit: StackFit.expand,
           children: [
-            // Double-tap anywhere on preview to flip front/back camera
             GestureDetector(
               behavior: HitTestBehavior.translucent,
               onDoubleTap: () {
@@ -442,49 +707,8 @@ class _CameraScreenState extends State<CameraScreen>
               child: const SizedBox.expand(),
             ),
 
-            // Top & bottom soft dark vignettes for floating controls readability
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              height: 115,
-              child: IgnorePointer(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        Colors.black.withValues(alpha: 0.48),
-                        Colors.transparent,
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            Positioned(
-              bottom: 0,
-              left: 0,
-              right: 0,
-              height: 245,
-              child: IgnorePointer(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.bottomCenter,
-                      end: Alignment.topCenter,
-                      colors: [
-                        Colors.black.withValues(alpha: 0.68),
-                        Colors.transparent,
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
+            ..._buildVignettes(),
 
-            // Floating Top Controls Bar
             Positioned(
               top: 0,
               left: 0,
@@ -505,6 +729,8 @@ class _CameraScreenState extends State<CameraScreen>
                         recordingElapsed: _recordingElapsed,
                         isRefreshingCloud:
                             widget.filterEngine.isRefreshingCloud,
+                        isSnapArMode: false,
+                        onToggleEngineMode: _toggleEngineMode,
                         onSwitchCamera: () {
                           cameraState.switchCameraSensor(
                             aspectRatio: CameraAspectRatios.ratio_16_9,
@@ -520,36 +746,8 @@ class _CameraScreenState extends State<CameraScreen>
               ),
             ),
 
-            // Brief active filter toast pill when switching filters
-            Center(
-              child: IgnorePointer(
-                child: AnimatedOpacity(
-                  opacity: _activeFilterBanner != null ? 1.0 : 0.0,
-                  duration: const Duration(milliseconds: 220),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 20,
-                      vertical: 10,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.55),
-                      borderRadius: BorderRadius.circular(24),
-                      border: Border.all(color: Colors.white24),
-                    ),
-                    child: Text(
-                      _activeFilterBanner ?? '',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
+            _buildCenterBanner(),
 
-            // Bottom Carousel + Capture Button
             Positioned(
               left: 0,
               right: 0,
@@ -561,7 +759,6 @@ class _CameraScreenState extends State<CameraScreen>
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      // Hide carousel smoothly while actively recording video
                       AnimatedOpacity(
                         opacity: _isRecordingVideo ? 0.0 : 1.0,
                         duration: const Duration(milliseconds: 180),
@@ -572,7 +769,7 @@ class _CameraScreenState extends State<CameraScreen>
                             activeFilterId:
                                 widget.filterEngine.activeFilter.id,
                             onSelectFilter: (filter) =>
-                                _handleFilterSelected(cameraState, filter),
+                                _handleColorFilterSelected(cameraState, filter),
                           ),
                         ),
                       ),
@@ -581,11 +778,11 @@ class _CameraScreenState extends State<CameraScreen>
                         isRecording: _isRecordingVideo,
                         recordingProgress: progress,
                         isBusy: _isCapturingPhoto,
-                        onPhotoTap: () => _handlePhotoCapture(cameraState),
+                        onPhotoTap: () => _handleColorPhotoCapture(cameraState),
                         onVideoStart: () =>
-                            _handleVideoStartRequest(cameraState),
+                            _handleColorVideoStartRequest(cameraState),
                         onVideoStop: () =>
-                            _handleVideoStopRequest(cameraState),
+                            _handleColorVideoStopRequest(cameraState),
                       ),
                     ],
                   ),
@@ -593,17 +790,95 @@ class _CameraScreenState extends State<CameraScreen>
               ),
             ),
 
-            // Subtle white flash feedback when snapping a photo
-            IgnorePointer(
-              child: AnimatedOpacity(
-                opacity: _showShutterFlash ? 0.45 : 0.0,
-                duration: const Duration(milliseconds: 120),
-                child: const ColoredBox(color: Colors.white),
-              ),
-            ),
+            _buildShutterFlash(),
           ],
         );
       },
+    );
+  }
+
+  List<Widget> _buildVignettes() {
+    return [
+      Positioned(
+        top: 0,
+        left: 0,
+        right: 0,
+        height: 115,
+        child: IgnorePointer(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Colors.black.withValues(alpha: 0.48),
+                  Colors.transparent,
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+      Positioned(
+        bottom: 0,
+        left: 0,
+        right: 0,
+        height: 245,
+        child: IgnorePointer(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.bottomCenter,
+                end: Alignment.topCenter,
+                colors: [
+                  Colors.black.withValues(alpha: 0.68),
+                  Colors.transparent,
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    ];
+  }
+
+  Widget _buildCenterBanner() {
+    return Center(
+      child: IgnorePointer(
+        child: AnimatedOpacity(
+          opacity: _activeFilterBanner != null ? 1.0 : 0.0,
+          duration: const Duration(milliseconds: 220),
+          child: Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: 20,
+              vertical: 10,
+            ),
+            decoration: BoxDecoration(
+              color: Colors.black.withValues(alpha: 0.55),
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(color: Colors.white24),
+            ),
+            child: Text(
+              _activeFilterBanner ?? '',
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildShutterFlash() {
+    return IgnorePointer(
+      child: AnimatedOpacity(
+        opacity: _showShutterFlash ? 0.45 : 0.0,
+        duration: const Duration(milliseconds: 120),
+        child: const ColoredBox(color: Colors.white),
+      ),
     );
   }
 }

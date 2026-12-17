@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/app_constants.dart';
 import '../core/app_theme.dart';
 import '../services/filter_engine.dart';
 
@@ -107,7 +108,11 @@ class _QuickSettingsSheetState extends State<QuickSettingsSheet> {
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
-                        engine.isUsingMockCatalog ? 'تجريبي' : 'GitHub مباشر',
+                        engine.isUsingMockCatalog
+                            ? 'تجريبي'
+                            : engine.catalogUrl.startsWith('http://')
+                                ? 'سيرفر محلي'
+                                : 'GitHub مباشر',
                         style: TextStyle(
                           color: engine.isUsingMockCatalog
                               ? Colors.amberAccent
@@ -127,7 +132,7 @@ class _QuickSettingsSheetState extends State<QuickSettingsSheet> {
                     Expanded(
                       child: _StatCard(
                         label: 'مدمجة (Offline)',
-                        value: '5 فلاتر',
+                        value: '6 فلاتر',
                         icon: Icons.offline_bolt_rounded,
                       ),
                     ),
@@ -149,11 +154,55 @@ class _QuickSettingsSheetState extends State<QuickSettingsSheet> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 18),
+                const SizedBox(height: 16),
 
-                // Custom GitHub Raw JSON URL field
+                // Quick source switcher chips (Wi-Fi Local / Emulator / GitHub)
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    _QuickPresetChip(
+                      label: 'واي فاي محلي',
+                      selected:
+                          engine.catalogUrl == AppConstants.localWifiCatalogUrl,
+                      onTap: () {
+                        _urlController.text = AppConstants.localWifiCatalogUrl;
+                        engine.updateCatalogUrl(
+                          AppConstants.localWifiCatalogUrl,
+                        );
+                      },
+                    ),
+                    _QuickPresetChip(
+                      label: 'محاكي (10.0.2.2)',
+                      selected: engine.catalogUrl ==
+                          AppConstants.localEmulatorCatalogUrl,
+                      onTap: () {
+                        _urlController.text =
+                            AppConstants.localEmulatorCatalogUrl;
+                        engine.updateCatalogUrl(
+                          AppConstants.localEmulatorCatalogUrl,
+                        );
+                      },
+                    ),
+                    _QuickPresetChip(
+                      label: 'GitHub المباشر',
+                      selected: engine.catalogUrl ==
+                          AppConstants.githubCloudCatalogUrl,
+                      onTap: () {
+                        _urlController.text =
+                            AppConstants.githubCloudCatalogUrl;
+                        engine.updateCatalogUrl(
+                          AppConstants.githubCloudCatalogUrl,
+                        );
+                      },
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+
+                // Custom Cloud Catalog URL field
                 const Text(
-                  'رابط كتالوج GitHub Raw JSON',
+                  'رابط كتالوج الفلاتر (السيرفر المحلي أو GitHub)',
                   style: TextStyle(
                     color: Colors.white70,
                     fontSize: 13,
@@ -294,6 +343,39 @@ class _StatCard extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _QuickPresetChip extends StatelessWidget {
+  const _QuickPresetChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return ChoiceChip(
+      label: Text(
+        label,
+        style: TextStyle(
+          color: selected ? Colors.black : Colors.white70,
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+      selected: selected,
+      selectedColor: AppTheme.snapYellow,
+      backgroundColor: Colors.white.withValues(alpha: 0.08),
+      side: BorderSide(
+        color: selected ? AppTheme.snapYellow : Colors.white24,
+      ),
+      onSelected: (_) => onTap(),
     );
   }
 }

@@ -13,6 +13,8 @@ class TopControlsBar extends StatelessWidget {
     required this.isRecording,
     required this.recordingElapsed,
     required this.isRefreshingCloud,
+    required this.isSnapArMode,
+    required this.onToggleEngineMode,
     required this.onSwitchCamera,
     required this.onCycleFlash,
     required this.onRefreshCloud,
@@ -23,6 +25,8 @@ class TopControlsBar extends StatelessWidget {
   final bool isRecording;
   final Duration recordingElapsed;
   final bool isRefreshingCloud;
+  final bool isSnapArMode;
+  final VoidCallback onToggleEngineMode;
   final VoidCallback onSwitchCamera;
   final VoidCallback onCycleFlash;
   final VoidCallback onRefreshCloud;
@@ -63,14 +67,20 @@ class TopControlsBar extends StatelessWidget {
               ),
             ),
 
-            // Recording indicator badge in center when recording
-            if (isRecording) _RecordingTimerPill(elapsed: recordingElapsed),
+            // Recording indicator badge OR Snap AR / Color mode pill in center
+            if (isRecording)
+              _RecordingTimerPill(elapsed: recordingElapsed)
+            else
+              _EngineModePill(
+                isSnapArMode: isSnapArMode,
+                onTap: onToggleEngineMode,
+              ),
 
             // Flash & Camera Switch cluster (end side in RTL)
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                if (!isRecording) ...[
+                if (!isRecording && !isSnapArMode) ...[
                   _GlassIconButton(
                     icon: _flashIcon(flashMode),
                     tooltip: _flashTooltip(flashMode),
@@ -156,6 +166,62 @@ class _RecordingTimerPill extends StatelessWidget {
                 ),
               ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _EngineModePill extends StatelessWidget {
+  const _EngineModePill({
+    required this.isSnapArMode,
+    required this.onTap,
+  });
+
+  final bool isSnapArMode;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(24),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            decoration: BoxDecoration(
+              color: isSnapArMode
+                  ? AppTheme.snapYellow.withValues(alpha: 0.9)
+                  : AppTheme.glassDark,
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(
+                color: isSnapArMode ? AppTheme.snapYellow : AppTheme.glassBorder,
+              ),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  isSnapArMode
+                      ? Icons.face_retouching_natural_rounded
+                      : Icons.palette_rounded,
+                  size: 16,
+                  color: isSnapArMode ? Colors.black : Colors.white,
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  isSnapArMode ? 'عدسات سناب AR' : 'فلاتر الألوان',
+                  style: TextStyle(
+                    color: isSnapArMode ? Colors.black : Colors.white,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

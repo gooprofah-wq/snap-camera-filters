@@ -5,9 +5,31 @@ abstract final class AppConstants {
   /// Gallery album name used when saving media via `gal`.
   static const String galleryAlbumName = 'Snap Nadeen';
 
-  /// Live GitHub Raw JSON catalog URL for cloud filters.
-  static const String defaultCloudCatalogUrl =
+  /// Local Mock Server URL for real Android devices on the same Wi-Fi network.
+  static const String localWifiCatalogUrl =
+      'http://192.168.0.101:8000/filters.json';
+
+  /// Local Mock Server URL for the Android Emulator (maps to host 127.0.0.1:8000).
+  static const String localEmulatorCatalogUrl =
+      'http://10.0.2.2:8000/filters.json';
+
+  /// Live GitHub Raw JSON catalog URL for production cloud filters.
+  static const String githubCloudCatalogUrl =
       'https://raw.githubusercontent.com/gooprofah-wq/snap-camera-filters/main/filters.json';
+
+  /// Active default catalog URL (currently pointed to the Local Mock Server for testing).
+  static const String defaultCloudCatalogUrl = localWifiCatalogUrl;
+
+  /// Snap Camera Kit native PlatformView & MethodChannel identifiers.
+  static const String snapCameraKitViewType =
+      'com.snapnadeen.snap_nadeen/snap_camera_kit_view';
+  static const String snapCameraKitChannel =
+      'com.snapnadeen.snap_nadeen/snap_camera_kit';
+
+  /// Public Demo Lens Group ID from Snap Camera Kit portal.
+  /// (API tokens are injected strictly from gitignored `android/local.properties`.)
+  static const String snapDemoLensGroupId =
+      'a9258638-d401-4523-89c7-076c9c09b626';
 
   /// Local mock catalog bundled as an asset so the cloud workflow can be tested
   /// immediately before publishing a GitHub repository.

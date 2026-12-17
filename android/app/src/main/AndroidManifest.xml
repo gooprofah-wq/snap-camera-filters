@@ -26,6 +26,7 @@
         android:label="سناب نادين"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
+        android:usesCleartextTraffic="true"
         android:requestLegacyExternalStorage="true">
         <activity
             android:name=".MainActivity"
@@ -54,6 +55,17 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
+
+        <!-- Snap Camera Kit Official Configuration (injected from android/local.properties) -->
+        <meta-data
+            android:name="com.snap.camerakit.api.token"
+            android:value="${cameraKitApiToken}" />
+        <meta-data
+            android:name="com.snap.camerakit.app.id"
+            android:value="${cameraKitAppId}" />
+        <meta-data
+            android:name="com.snap.camerakit.lens.group.id"
+            android:value="${cameraKitLensGroupId}" />
     </application>
     <!-- Required to query activities that can process text, see:
          https://developer.android.com/training/package-visibility and
