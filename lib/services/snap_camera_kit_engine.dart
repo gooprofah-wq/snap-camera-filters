@@ -1,14 +1,67 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/app_constants.dart';
 import '../models/camera_filter.dart';
 
+/// Hybrid Composition Android PlatformView for Snap Camera Kit.
+///
+/// Uses [PlatformViewLink] + [AndroidViewSurface] +
+/// [PlatformViewsService.initExpensiveAndroidView] so OpenGL ES / [SurfaceView]
+/// frames from Snap Camera Kit render cleanly instead of appearing as a black screen.
+class SnapCameraKitView extends StatelessWidget {
+  const SnapCameraKitView({
+    super.key,
+    required this.lensGroupId,
+    required this.facingFront,
+    required this.useProductionToken,
+  });
+
+  final String lensGroupId;
+  final bool facingFront;
+  final bool useProductionToken;
+
+  @override
+  Widget build(BuildContext context) {
+    final creationParams = <String, dynamic>{
+      'lensGroupId': lensGroupId,
+      'facingFront': facingFront,
+      'useProductionToken': useProductionToken,
+    };
+
+    return PlatformViewLink(
+      viewType: AppConstants.snapCameraKitViewType,
+      surfaceFactory: (context, controller) {
+        return AndroidViewSurface(
+          controller: controller as AndroidViewController,
+          gestureRecognizers: const <Factory<OneSequenceGestureRecognizer>>{},
+          hitTestBehavior: PlatformViewHitTestBehavior.transparent,
+        );
+      },
+      onCreatePlatformView: (params) {
+        return PlatformViewsService.initExpensiveAndroidView(
+          id: params.id,
+          viewType: AppConstants.snapCameraKitViewType,
+          layoutDirection: TextDirection.ltr,
+          creationParams: creationParams,
+          creationParamsCodec: const StandardMessageCodec(),
+          onFocus: () => params.onFocusChanged(true),
+        )
+          ..addOnPlatformViewCreatedListener(params.onPlatformViewCreated)
+          ..create();
+      },
+    );
+  }
+}
+
 /// Dart controller for the native Android Snap Camera Kit SDK.
 ///
 /// Communicates with `SnapCameraKitPlatformView` over a dedicated [MethodChannel]
 /// to fetch real AR lenses from the configured Snap Lens Group ID, apply/clear
-/// lenses, flip camera, and capture photos/videos with lenses rendered in-frame.
+/// lenses, flip camera, zoom, surface clear diagnostics, and capture photos/videos.
 class SnapCameraKitEngine extends ChangeNotifier {
   SnapCameraKitEngine({
     String? lensGroupId,
@@ -35,7 +88,12 @@ class SnapCameraKitEngine extends ChangeNotifier {
   bool _isReady = false;
   bool _isLoadingLenses = true;
   bool _facingFront = true;
+  bool _useProductionToken = false;
   double _zoom = 0.0;
+  String _sessionState = 'Initializing...';
+  String _lensesState = 'Loading lenses...';
+  String _tokenMode = 'Staging';
+  String? _statusMessage;
   String? _lastError;
   String _activeLensId = noLensId;
   final List<CameraFilter> _lenses = [_noLensFilter];
@@ -44,7 +102,12 @@ class SnapCameraKitEngine extends ChangeNotifier {
   bool get isReady => _isReady;
   bool get isLoadingLenses => _isLoadingLenses;
   bool get facingFront => _facingFront;
+  bool get useProductionToken => _useProductionToken;
   double get zoom => _zoom;
+  String get sessionState => _sessionState;
+  String get lensesState => _lensesState;
+  String get tokenMode => _tokenMode;
+  String? get statusMessage => _statusMessage;
   String? get lastError => _lastError;
   String get activeLensId => _activeLensId;
   List<CameraFilter> get lenses => List.unmodifiable(_lenses);
@@ -52,8 +115,45 @@ class SnapCameraKitEngine extends ChangeNotifier {
   CameraFilter get activeLens =>
       _lenses.where((l) => l.id == _activeLensId).firstOrNull ?? _noLensFilter;
 
+  void resetBeforeMount() {
+    _isReady = false;
+    _isLoadingLenses = true;
+    _lastError = null;
+    _sessionState = 'Initializing...';
+    _lensesState = 'Loading lenses...';
+    _tokenMode = _useProductionToken ? 'Production' : 'Staging';
+    _statusMessage = 'جاري تشغيل كاميرا Snap AR...';
+    _zoom = 0.0;
+    notifyListeners();
+  }
+
+  void toggleTokenEnvironment() {
+    _useProductionToken = !_useProductionToken;
+    resetBeforeMount();
+  }
+
   Future<dynamic> _handleNativeCall(MethodCall call) async {
     switch (call.method) {
+      case 'onDiagnostics':
+        final args = call.arguments as Map<dynamic, dynamic>?;
+        if (args?['sessionState'] != null) {
+          _sessionState = args!['sessionState'].toString();
+        }
+        if (args?['lensesState'] != null) {
+          _lensesState = args!['lensesState'].toString();
+        }
+        if (args?['tokenMode'] != null) {
+          _tokenMode = args!['tokenMode'].toString();
+        }
+        final err = args?['error']?.toString().trim();
+        if (err != null && err.isNotEmpty) {
+          _lastError = err;
+          _isLoadingLenses = false;
+        }
+        _statusMessage = null;
+        notifyListeners();
+        return null;
+
       case 'onReady':
         final args = call.arguments as Map<dynamic, dynamic>?;
         _isReady = true;
@@ -61,6 +161,16 @@ class SnapCameraKitEngine extends ChangeNotifier {
         if (args?['facingFront'] is bool) {
           _facingFront = args!['facingFront'] as bool;
         }
+        if (args?['tokenMode'] != null) {
+          _tokenMode = args!['tokenMode'].toString();
+        }
+        notifyListeners();
+        return null;
+
+      case 'onStatus':
+        final args = call.arguments as Map<dynamic, dynamic>?;
+        final msg = args?['message']?.toString().trim();
+        _statusMessage = (msg == null || msg.isEmpty) ? null : msg;
         notifyListeners();
         return null;
 
@@ -72,6 +182,7 @@ class SnapCameraKitEngine extends ChangeNotifier {
       case 'onError':
         final args = call.arguments as Map<dynamic, dynamic>?;
         _lastError = args?['message']?.toString() ?? 'خطأ في Snap Camera Kit';
+        _statusMessage = null;
         _isLoadingLenses = false;
         notifyListeners();
         return null;
@@ -97,6 +208,7 @@ class SnapCameraKitEngine extends ChangeNotifier {
         CameraFilter(
           id: id,
           name: (name != null && name.isNotEmpty) ? name : 'عدسة ${i + 1}',
+          category: 'سناب AR',
           source: FilterSource.cloud,
           engineType: FilterEngineType.arLens,
           previewColors: _lensSwatchForIndex(i),
@@ -123,6 +235,7 @@ class SnapCameraKitEngine extends ChangeNotifier {
       _lensGroupId = lensGroupId.trim();
     }
     _isLoadingLenses = true;
+    _lastError = null;
     notifyListeners();
 
     try {

@@ -1,20 +1,20 @@
 package com.snapnadeen.snap_nadeen
 
-import android.Manifest
 import android.app.Activity
 import android.content.Context
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.SurfaceTexture
-import android.media.MediaRecorder
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import android.view.TextureView
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
+import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleOwner
 import com.snap.camerakit.ImageProcessor
@@ -56,6 +56,15 @@ class SnapCameraKitViewFactory(
     }
 }
 
+/**
+ * Native Android Snap Camera Kit PlatformView built specifically for Flutter Hybrid Composition.
+ *
+ * - Uses [TextureView] + [TextureView.SurfaceTextureListener] +
+ *   `ImageProcessor.Output(surfaceTexture, PREVIEW)` which renders reliably inside
+ *   Flutter's view hierarchy without `SurfaceView` z-order black-screen issues.
+ * - Uses [MainActivity] (`FlutterFragmentActivity`) as the real [LifecycleOwner] for CameraX.
+ * - Supports live Staging / Production token switching and streams live diagnostics to Flutter.
+ */
 class SnapCameraKitPlatformView(
     private val activity: Activity,
     private val lifecycleOwner: LifecycleOwner,
@@ -64,6 +73,7 @@ class SnapCameraKitPlatformView(
 ) : PlatformView, MethodChannel.MethodCallHandler {
 
     companion object {
+        private const val TAG = "SnapCameraKitView"
         const val VIEW_TYPE = "com.snapnadeen.snap_nadeen/snap_camera_kit_view"
         const val CHANNEL_NAME = "com.snapnadeen.snap_nadeen/snap_camera_kit"
     }
@@ -91,15 +101,23 @@ class SnapCameraKitPlatformView(
     private var cameraKitSession: Session? = null
     private var previewConnection: Closeable? = null
     private var lensesSubscription: Closeable? = null
+    private var videoRecordingCloseable: Closeable? = null
 
-    private var recordingConnection: Closeable? = null
-    private var mediaRecorder: MediaRecorder? = null
-    private var activeVideoFile: File? = null
+    private var pendingStopVideoResult: MethodChannel.Result? = null
     private var isRecording = false
+    private var isDisposed = false
+    private var lastZoomRatio = 1.0f
 
     private var facingFront = (creationParams?.get("facingFront") as? Boolean) ?: true
-    private var lensGroupId: String = resolveLensGroupId(creationParams)
-    private var currentLinearZoom: Float = 0.0f
+    private var useProductionToken = (creationParams?.get("useProductionToken") as? Boolean) ?: false
+    private var lensGroupId: String = resolveMetaOrParam(
+        creationParams,
+        paramKey = "lensGroupId",
+        metaKey = "com.snap.camerakit.lens.group.id"
+    )
+
+    private var diagSessionState = "Initializing..."
+    private var diagLensesState = "Loading lenses..."
 
     @Volatile
     private var loadedLenses: List<LensesComponent.Lens> = emptyList()
@@ -107,11 +125,29 @@ class SnapCameraKitPlatformView(
     init {
         rootContainer.addView(textureView)
         methodChannel.setMethodCallHandler(this)
-        initializeCameraKit()
+        setupTextureAndInitialize()
     }
 
-    private fun resolveLensGroupId(params: Map<String, Any?>?): String {
-        val fromParams = (params?.get("lensGroupId") as? String)?.trim()
+    private fun tokenModeLabel(): String = if (useProductionToken) "Production" else "Staging"
+
+    private fun pushDiagnostics(errorMessage: String? = null) {
+        notifyFlutter(
+            "onDiagnostics",
+            mapOf(
+                "sessionState" to diagSessionState,
+                "lensesState" to diagLensesState,
+                "tokenMode" to tokenModeLabel(),
+                "error" to errorMessage
+            )
+        )
+    }
+
+    private fun resolveMetaOrParam(
+        params: Map<String, Any?>?,
+        paramKey: String?,
+        metaKey: String
+    ): String {
+        val fromParams = paramKey?.let { (params?.get(it) as? String)?.trim() }
         if (!fromParams.isNullOrEmpty()) return fromParams
 
         return try {
@@ -127,54 +163,15 @@ class SnapCameraKitPlatformView(
                     PackageManager.GET_META_DATA
                 )
             }
-            appInfo.metaData?.getString("com.snap.camerakit.lens.group.id")?.trim().orEmpty()
+            appInfo.metaData?.getString(metaKey)?.trim().orEmpty()
         } catch (_: Exception) {
             ""
         }
     }
 
-    private fun initializeCameraKit() {
-        try {
-            val source = CameraXImageProcessorSource(
-                context = activity,
-                lifecycleOwner = lifecycleOwner
-            )
-            imageProcessorSource = source
-
-            val session = Session(context = activity) {
-                imageProcessorSource(source)
-            }
-            cameraKitSession = session
-
-            attachTexturePreview(session)
-            source.startPreview(facingFront)
-
-            if (lensGroupId.isNotEmpty()) {
-                observeLenses(session, lensGroupId)
-            }
-
-            notifyFlutter("onReady", mapOf("facingFront" to facingFront, "lensGroupId" to lensGroupId))
-        } catch (e: Throwable) {
-            notifyFlutter(
-                "onError",
-                mapOf("message" to (e.message ?: "Failed to initialize Snap Camera Kit"))
-            )
-        }
-    }
-
-    private fun attachTexturePreview(session: Session) {
-        fun connect(surfaceTexture: SurfaceTexture) {
-            previewConnection?.close()
-            val output = ImageProcessor.Output(
-                surfaceTexture = surfaceTexture,
-                purpose = ImageProcessor.Output.Purpose.PREVIEW
-            )
-            previewConnection = session.processor.connectOutput(output)
-        }
-
-        if (textureView.isAvailable) {
-            textureView.surfaceTexture?.let { connect(it) }
-        }
+    private fun setupTextureAndInitialize() {
+        diagSessionState = "Binding TextureView..."
+        pushDiagnostics()
 
         textureView.surfaceTextureListener = object : TextureView.SurfaceTextureListener {
             override fun onSurfaceTextureAvailable(
@@ -182,7 +179,8 @@ class SnapCameraKitPlatformView(
                 width: Int,
                 height: Int
             ) {
-                connect(surface)
+                if (isDisposed) return
+                connectPreviewTextureAndStart(surface)
             }
 
             override fun onSurfaceTextureSizeChanged(
@@ -192,22 +190,157 @@ class SnapCameraKitPlatformView(
             ) = Unit
 
             override fun onSurfaceTextureDestroyed(surface: SurfaceTexture): Boolean {
-                previewConnection?.close()
+                try {
+                    previewConnection?.close()
+                } catch (_: Throwable) {
+                }
                 previewConnection = null
+                try {
+                    imageProcessorSource?.stopPreview()
+                } catch (_: Throwable) {
+                }
                 return true
             }
 
             override fun onSurfaceTextureUpdated(surface: SurfaceTexture) = Unit
         }
+
+        // Release any lingering CameraX provider left by CameraAwesome before binding Snap Camera Kit.
+        try {
+            val providerFuture = ProcessCameraProvider.getInstance(activity)
+            providerFuture.addListener(
+                {
+                    if (isDisposed) return@addListener
+                    try {
+                        providerFuture.get().unbindAll()
+                    } catch (e: Throwable) {
+                        Log.w(TAG, "unbindAll warning: ${e.message}")
+                    }
+                    initializeSession()
+                },
+                ContextCompat.getMainExecutor(activity)
+            )
+        } catch (_: Throwable) {
+            initializeSession()
+        }
+    }
+
+    private fun initializeSession() {
+        if (isDisposed || cameraKitSession != null) return
+
+        val tokenMetaKey = if (useProductionToken) {
+            "com.snap.camerakit.api.token.production"
+        } else {
+            "com.snap.camerakit.api.token.staging"
+        }
+        val apiToken = resolveMetaOrParam(null, null, tokenMetaKey)
+            .ifEmpty { resolveMetaOrParam(null, null, "com.snap.camerakit.api.token") }
+        val appId = resolveMetaOrParam(null, null, "com.snap.camerakit.app.id")
+
+        if (apiToken.isEmpty()) {
+            diagSessionState = "Error: Missing API Token"
+            pushDiagnostics("مفتاح Snap Camera Kit ($tokenMetaKey) غير موجود في local.properties")
+            return
+        }
+
+        try {
+            val source = CameraXImageProcessorSource(
+                context = activity,
+                lifecycleOwner = lifecycleOwner
+            )
+            imageProcessorSource = source
+
+            val session = Session(context = activity) {
+                apiToken(apiToken)
+                if (appId.isNotEmpty()) {
+                    applicationId(appId)
+                }
+                imageProcessorSource(source)
+                handleErrorsWith { error ->
+                    val errText = error.localizedMessage ?: error.message ?: error.javaClass.simpleName
+                    Log.e(TAG, "Snap Camera Kit Session error: $errText", error)
+                    diagSessionState = "Session Error"
+                    diagLensesState = "Error: $errText"
+                    pushDiagnostics("Snap Error: $errText")
+                }
+            }
+            cameraKitSession = session
+            diagSessionState = "Session Ready"
+            pushDiagnostics()
+
+            // If TextureView already has a SurfaceTexture, connect & start immediately.
+            if (textureView.isAvailable) {
+                textureView.surfaceTexture?.let { connectPreviewTextureAndStart(it) }
+            }
+
+            if (lensGroupId.isNotEmpty()) {
+                observeLenses(session, lensGroupId)
+            } else {
+                diagLensesState = "Error: Empty Group ID"
+                pushDiagnostics("معرّف مجموعة العدسات (Lens Group ID) فارغ")
+            }
+
+            notifyFlutter(
+                "onReady",
+                mapOf(
+                    "facingFront" to facingFront,
+                    "lensGroupId" to lensGroupId,
+                    "tokenMode" to tokenModeLabel()
+                )
+            )
+        } catch (e: Throwable) {
+            val msg = e.localizedMessage ?: e.message ?: "Failed to initialize Session"
+            Log.e(TAG, "Failed to initialize Snap Camera Kit: $msg", e)
+            diagSessionState = "Init Error"
+            pushDiagnostics("Session Init Error: $msg")
+        }
+    }
+
+    private fun connectPreviewTextureAndStart(surfaceTexture: SurfaceTexture) {
+        val session = cameraKitSession ?: return
+        val source = imageProcessorSource ?: return
+
+        try {
+            previewConnection?.close()
+            val output = ImageProcessor.Output(
+                surfaceTexture = surfaceTexture,
+                purpose = ImageProcessor.Output.Purpose.PREVIEW
+            )
+            previewConnection = session.processor.connectOutput(output)
+
+            source.startPreview(facingFront) { started ->
+                if (isDisposed) return@startPreview
+                if (started) {
+                    diagSessionState = "Session Ready (Live)"
+                    pushDiagnostics()
+                } else {
+                    diagSessionState = "Preview Failed"
+                    pushDiagnostics("startPreview() returned false — تحقق من صلاحية الكاميرا")
+                }
+            }
+        } catch (e: Throwable) {
+            val msg = e.localizedMessage ?: e.message ?: "Texture preview error"
+            Log.e(TAG, "connectPreviewTextureAndStart failed: $msg", e)
+            diagSessionState = "Preview Error"
+            pushDiagnostics("Preview Error: $msg")
+        }
     }
 
     private fun observeLenses(session: Session, groupId: String) {
+        diagLensesState = "Loading lenses..."
+        pushDiagnostics()
+
         lensesSubscription?.close()
         lensesSubscription = session.lenses.repository.observe(
             LensesComponent.Repository.QueryCriteria.Available(groupId)
         ) { result ->
+            var gotSome = false
             result.whenHasSome { lenses ->
+                gotSome = true
                 loadedLenses = lenses
+                diagLensesState = "Loaded ${lenses.size} lenses"
+                pushDiagnostics()
+
                 val serialized = lenses.map { lens ->
                     val pngIcon = lens.icons
                         .find { it is LensesComponent.Lens.Media.Image.Png }
@@ -222,6 +355,12 @@ class SnapCameraKitPlatformView(
                 }
                 notifyFlutter("onLensesLoaded", serialized)
             }
+            if (!gotSome && loadedLenses.isEmpty()) {
+                diagLensesState = "0 lenses (Check Token/AppId)"
+                pushDiagnostics(
+                    "0 عدسات في المجموعة. تأكد من تفعيل ${activity.packageName} و ${tokenModeLabel()} في بوابة Snap."
+                )
+            }
         }
     }
 
@@ -230,7 +369,7 @@ class SnapCameraKitPlatformView(
             "getLenses" -> {
                 val requestedGroup = (call.argument<String>("lensGroupId"))?.trim()
                 val session = cameraKitSession
-                if (!requestedGroup.isNullOrEmpty() && requestedGroup != lensGroupId && session != null) {
+                if (!requestedGroup.isNullOrEmpty() && session != null) {
                     lensGroupId = requestedGroup
                     observeLenses(session, lensGroupId)
                 }
@@ -302,19 +441,33 @@ class SnapCameraKitPlatformView(
                     return
                 }
                 facingFront = !facingFront
-                applyZoomInternal(0.0f)
-                source.startPreview(facingFront)
+                lastZoomRatio = 1.0f
+                source.startPreview(facingFront) { started ->
+                    if (!started && !isDisposed) {
+                        diagSessionState = "Switch Camera Failed"
+                        pushDiagnostics("تعذر تبديل الكاميرا")
+                    }
+                }
                 result.success(facingFront)
             }
 
             "setZoom" -> {
+                val source = imageProcessorSource
                 val linear = (call.argument<Double>("zoom") ?: 0.0).toFloat().coerceIn(0.0f, 1.0f)
-                applyZoomInternal(linear)
+                val targetRatio = 1.0f + (linear * 4.0f)
+                if (source != null && lastZoomRatio > 0f) {
+                    val factor = targetRatio / lastZoomRatio
+                    try {
+                        source.zoomBy(factor)
+                        lastZoomRatio = targetRatio
+                    } catch (_: Throwable) {
+                    }
+                }
                 result.success(linear.toDouble())
             }
 
             "takePhoto" -> {
-                capturePhotoFromTextureView(result)
+                capturePhoto(result)
             }
 
             "startVideoRecording" -> {
@@ -329,54 +482,35 @@ class SnapCameraKitPlatformView(
         }
     }
 
-    private fun applyZoomInternal(linearZoom: Float) {
-        currentLinearZoom = linearZoom.coerceIn(0.0f, 1.0f)
-        val scale = 1.0f + (currentLinearZoom * 4.0f)
-        mainHandler.post {
-            textureView.scaleX = scale
-            textureView.scaleY = scale
-        }
-    }
-
-    private fun capturePhotoFromTextureView(result: MethodChannel.Result) {
-        val rawBitmap: Bitmap? = textureView.bitmap
-        if (rawBitmap == null) {
-            result.error("CAPTURE_FAILED", "Camera preview frame is not ready yet", null)
+    private fun capturePhoto(result: MethodChannel.Result) {
+        val source = imageProcessorSource
+        if (source == null) {
+            result.error("NO_CAMERA", "Camera Kit source is not ready", null)
             return
         }
 
-        val scale = 1.0f + (currentLinearZoom * 4.0f)
-
-        ioExecutor.execute {
-            var outputBitmap: Bitmap = rawBitmap
-            try {
-                if (scale > 1.01f) {
-                    val cropW = (rawBitmap.width / scale).toInt().coerceAtLeast(1)
-                    val cropH = (rawBitmap.height / scale).toInt().coerceAtLeast(1)
-                    val startX = ((rawBitmap.width - cropW) / 2).coerceAtLeast(0)
-                    val startY = ((rawBitmap.height - cropH) / 2).coerceAtLeast(0)
-                    outputBitmap = Bitmap.createBitmap(rawBitmap, startX, startY, cropW, cropH)
-                }
-
-                val outFile = createCaptureFile(isVideo = false)
-                FileOutputStream(outFile).use { stream ->
-                    outputBitmap.compress(Bitmap.CompressFormat.JPEG, 95, stream)
-                    stream.flush()
-                }
-                if (outputBitmap !== rawBitmap) {
-                    outputBitmap.recycle()
-                }
-                rawBitmap.recycle()
-                mainHandler.post { result.success(outFile.absolutePath) }
-            } catch (e: Throwable) {
-                if (outputBitmap !== rawBitmap) {
-                    outputBitmap.recycle()
-                }
-                rawBitmap.recycle()
-                mainHandler.post {
-                    result.error("CAPTURE_ERROR", e.message ?: "Failed to save photo", null)
+        try {
+            source.takePhoto { bitmap: Bitmap ->
+                ioExecutor.execute {
+                    try {
+                        val outFile = createCaptureFile(isVideo = false)
+                        FileOutputStream(outFile).use { stream ->
+                            bitmap.compress(Bitmap.CompressFormat.JPEG, 95, stream)
+                            stream.flush()
+                        }
+                        if (!bitmap.isRecycled) {
+                            bitmap.recycle()
+                        }
+                        mainHandler.post { result.success(outFile.absolutePath) }
+                    } catch (e: Throwable) {
+                        mainHandler.post {
+                            result.error("CAPTURE_ERROR", e.message ?: "Failed to save photo", null)
+                        }
+                    }
                 }
             }
+        } catch (e: Throwable) {
+            result.error("CAPTURE_ERROR", e.message ?: "Failed to capture photo", null)
         }
     }
 
@@ -386,126 +520,49 @@ class SnapCameraKitPlatformView(
             return
         }
 
-        val session = cameraKitSession
-        if (session == null) {
-            result.error("NO_SESSION", "Camera Kit session is not active", null)
+        val source = imageProcessorSource
+        if (source == null) {
+            result.error("NO_CAMERA", "Camera Kit source is not active", null)
             return
         }
 
-        ioExecutor.execute {
-            try {
-                val videoFile = createCaptureFile(isVideo = true)
-                val hasAudioPermission = ContextCompat.checkSelfPermission(
-                    activity,
-                    Manifest.permission.RECORD_AUDIO
-                ) == PackageManager.PERMISSION_GRANTED
-
-                val width = 720
-                val height = 1280
-
-                val recorder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                    MediaRecorder(activity)
-                } else {
-                    @Suppress("DEPRECATION")
-                    MediaRecorder()
-                }
-
-                if (hasAudioPermission) {
-                    recorder.setAudioSource(MediaRecorder.AudioSource.MIC)
-                }
-                recorder.setVideoSource(MediaRecorder.VideoSource.SURFACE)
-                recorder.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
-                recorder.setOutputFile(videoFile.absolutePath)
-                recorder.setVideoEncoder(MediaRecorder.VideoEncoder.H264)
-                if (hasAudioPermission) {
-                    recorder.setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
-                    recorder.setAudioEncodingBitRate(128000)
-                    recorder.setAudioSamplingRate(44100)
-                }
-                recorder.setVideoEncodingBitRate(5_000_000)
-                recorder.setVideoFrameRate(30)
-                recorder.setVideoSize(width, height)
-                recorder.prepare()
-
-                val output = ImageProcessor.Output(
-                    surface = recorder.surface,
-                    purpose = ImageProcessor.Output.Purpose.RECORDING
-                )
-                val connection = session.processor.connectOutput(output)
-
-                recorder.start()
-
-                mediaRecorder = recorder
-                recordingConnection = connection
-                activeVideoFile = videoFile
-                isRecording = true
-
-                mainHandler.post { result.success(true) }
-            } catch (e: Throwable) {
-                cleanupRecorderOnError()
+        try {
+            isRecording = true
+            videoRecordingCloseable = source.takeVideo { videoFile: File ->
+                isRecording = false
+                val pending = pendingStopVideoResult
+                pendingStopVideoResult = null
                 mainHandler.post {
-                    result.error("RECORD_START_ERROR", e.message ?: "Failed to start recording", null)
+                    if (videoFile.exists() && videoFile.length() > 0) {
+                        pending?.success(videoFile.absolutePath)
+                    } else {
+                        pending?.success(null)
+                    }
                 }
             }
+            result.success(true)
+        } catch (e: Throwable) {
+            isRecording = false
+            videoRecordingCloseable = null
+            result.error("RECORD_START_ERROR", e.message ?: "Failed to start video", null)
         }
     }
 
     private fun stopVideoRecording(result: MethodChannel.Result) {
-        if (!isRecording) {
+        if (!isRecording && videoRecordingCloseable == null) {
             result.success(null)
             return
         }
 
-        ioExecutor.execute {
-            val savedPath = activeVideoFile?.absolutePath
-            try {
-                recordingConnection?.close()
-                recordingConnection = null
-
-                mediaRecorder?.apply {
-                    try {
-                        stop()
-                    } catch (_: Throwable) {
-                        // Stop can fail if recording duration was < 300ms.
-                    }
-                    reset()
-                    release()
-                }
-                mediaRecorder = null
-                isRecording = false
-
-                val validFile = savedPath?.let { File(it) }
-                if (validFile != null && validFile.exists() && validFile.length() > 0) {
-                    mainHandler.post { result.success(validFile.absolutePath) }
-                } else {
-                    validFile?.delete()
-                    mainHandler.post { result.success(null) }
-                }
-            } catch (e: Throwable) {
-                cleanupRecorderOnError()
-                mainHandler.post {
-                    result.error("RECORD_STOP_ERROR", e.message ?: "Failed to stop recording", null)
-                }
-            } finally {
-                activeVideoFile = null
-            }
-        }
-    }
-
-    private fun cleanupRecorderOnError() {
+        pendingStopVideoResult = result
         try {
-            recordingConnection?.close()
-        } catch (_: Throwable) {
+            videoRecordingCloseable?.close()
+            videoRecordingCloseable = null
+        } catch (e: Throwable) {
+            isRecording = false
+            pendingStopVideoResult = null
+            result.error("RECORD_STOP_ERROR", e.message ?: "Failed to stop video", null)
         }
-        recordingConnection = null
-
-        try {
-            mediaRecorder?.reset()
-            mediaRecorder?.release()
-        } catch (_: Throwable) {
-        }
-        mediaRecorder = null
-        isRecording = false
     }
 
     private fun createCaptureFile(isVideo: Boolean): File {
@@ -520,27 +577,42 @@ class SnapCameraKitPlatformView(
 
     private fun notifyFlutter(method: String, arguments: Any?) {
         mainHandler.post {
-            methodChannel.invokeMethod(method, arguments)
+            if (!isDisposed) {
+                methodChannel.invokeMethod(method, arguments)
+            }
         }
     }
 
     override fun getView(): View = rootContainer
 
     override fun dispose() {
+        isDisposed = true
         methodChannel.setMethodCallHandler(null)
-        cleanupRecorderOnError()
+        try {
+            videoRecordingCloseable?.close()
+        } catch (_: Throwable) {
+        }
+        videoRecordingCloseable = null
         try {
             lensesSubscription?.close()
         } catch (_: Throwable) {
         }
+        lensesSubscription = null
         try {
             previewConnection?.close()
         } catch (_: Throwable) {
         }
+        previewConnection = null
+        try {
+            imageProcessorSource?.stopPreview()
+        } catch (_: Throwable) {
+        }
+        imageProcessorSource = null
         try {
             cameraKitSession?.close()
         } catch (_: Throwable) {
         }
+        cameraKitSession = null
         ioExecutor.shutdown()
     }
 }

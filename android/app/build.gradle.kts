@@ -40,6 +40,8 @@ android {
         versionName = flutter.versionName
 
         manifestPlaceholders["cameraKitApiToken"] = snapStagingToken
+        manifestPlaceholders["cameraKitStagingApiToken"] = snapStagingToken
+        manifestPlaceholders["cameraKitProductionApiToken"] = snapProductionToken
         manifestPlaceholders["cameraKitAppId"] = snapAppId
         manifestPlaceholders["cameraKitLensGroupId"] = snapLensGroupId
     }
@@ -49,8 +51,9 @@ android {
             manifestPlaceholders["cameraKitApiToken"] = snapStagingToken
         }
         release {
-            manifestPlaceholders["cameraKitApiToken"] = snapProductionToken
-            // Signing with the debug keys for now, so `flutter run --release` works.
+            // Use Staging token by default for debug-signed release APKs so Snap servers
+            // authenticate immediately; Production token is also passed for runtime switching.
+            manifestPlaceholders["cameraKitApiToken"] = snapStagingToken
             signingConfig = signingConfigs.getByName("debug")
         }
     }

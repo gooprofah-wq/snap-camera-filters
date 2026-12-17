@@ -68,6 +68,9 @@ class _CameraScreenState extends State<CameraScreen>
   /// Defaults to real Snap Camera Kit AR Lenses mode.
   bool _useSnapCameraKit = true;
 
+  /// True during the 350ms hardware release handoff between CameraAwesome and Snap Camera Kit.
+  bool _isSwitchingCameraEngine = false;
+
   /// Flash state for Snap Camera Kit mode (powers Front Screen Flash).
   bool _snapFlashEnabled = false;
 
@@ -151,15 +154,57 @@ class _CameraScreenState extends State<CameraScreen>
     });
   }
 
-  void _toggleEngineMode() {
-    if (_isRecordingVideo || _isCapturingPhoto || _preparingVideoAudio) return;
+  /// Counter incremented to force recreating SnapCameraKitView when toggling Staging <-> Production.
+  int _snapViewInstanceKey = 0;
+
+  Future<void> _toggleSnapTokenEnvironment() async {
+    if (_isRecordingVideo || _isCapturingPhoto || _isSwitchingCameraEngine) {
+      return;
+    }
     HapticFeedback.selectionClick();
+    setState(() => _isSwitchingCameraEngine = true);
+    widget.snapCameraKitEngine.toggleTokenEnvironment();
+    await Future<void>.delayed(const Duration(milliseconds: 350));
+    if (!mounted) return;
     setState(() {
-      _useSnapCameraKit = !_useSnapCameraKit;
+      _snapViewInstanceKey++;
+      _isSwitchingCameraEngine = false;
+    });
+  }
+
+  Future<void> _toggleEngineMode() async {
+    if (_isRecordingVideo ||
+        _isCapturingPhoto ||
+        _preparingVideoAudio ||
+        _isSwitchingCameraEngine) {
+      return;
+    }
+    HapticFeedback.selectionClick();
+    final targetSnapMode = !_useSnapCameraKit;
+
+    // 1. Unmount active camera widget completely and stop CameraAwesome if active.
+    setState(() {
+      _isSwitchingCameraEngine = true;
       _latestCameraState = null;
       _lastAppliedFilterId = null;
       _currentZoom = 0.0;
       _showZoomBadge = false;
+    });
+
+    if (targetSnapMode) {
+      try {
+        await CamerawesomePlugin.stop();
+      } catch (_) {}
+      widget.snapCameraKitEngine.resetBeforeMount();
+    }
+
+    // 2. Wait 350ms so Android CameraX hardware sensor is 100% released before mounting the next engine.
+    await Future<void>.delayed(const Duration(milliseconds: 350));
+    if (!mounted) return;
+
+    setState(() {
+      _useSnapCameraKit = targetSnapMode;
+      _isSwitchingCameraEngine = false;
     });
     _showFilterNameBanner(
       _useSnapCameraKit ? 'عدسات سناب AR' : 'فلاتر الألوان',
@@ -736,9 +781,23 @@ class _CameraScreenState extends State<CameraScreen>
 
     return Scaffold(
       backgroundColor: Colors.black,
-      body: _useSnapCameraKit
-          ? _buildSnapCameraKitView()
-          : _buildColorFiltersCameraView(),
+      body: _isSwitchingCameraEngine
+          ? const Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  CircularProgressIndicator(color: AppTheme.snapYellow),
+                  SizedBox(height: 14),
+                  Text(
+                    'جاري تبديل محرك الكاميرا...',
+                    style: TextStyle(color: Colors.white70, fontSize: 14),
+                  ),
+                ],
+              ),
+            )
+          : _useSnapCameraKit
+              ? _buildSnapCameraKitView()
+              : _buildColorFiltersCameraView(),
     );
   }
 
@@ -759,15 +818,12 @@ class _CameraScreenState extends State<CameraScreen>
         return Stack(
           fit: StackFit.expand,
           children: [
-            // Native Snap Camera Kit live AR preview
-            AndroidView(
-              viewType: AppConstants.snapCameraKitViewType,
-              layoutDirection: TextDirection.ltr,
-              creationParams: <String, dynamic>{
-                'lensGroupId': engine.lensGroupId,
-                'facingFront': engine.facingFront,
-              },
-              creationParamsCodec: const StandardMessageCodec(),
+            // Native Snap Camera Kit live AR preview (Hybrid Composition + TextureView)
+            SnapCameraKitView(
+              key: ValueKey('snap_ck_$_snapViewInstanceKey'),
+              lensGroupId: engine.lensGroupId,
+              facingFront: engine.facingFront,
+              useProductionToken: engine.useProductionToken,
             ),
 
             // Double-tap to flip camera + Pinch-to-Zoom gesture surface
@@ -814,29 +870,113 @@ class _CameraScreenState extends State<CameraScreen>
               ),
             ),
 
-            if (engine.lastError != null && !engine.isLoadingLenses)
+            // Live transparent Snap Camera Kit Diagnostic HUD (Session / Lenses / Token Mode)
+            if (!_isRecordingVideo)
               Positioned(
                 top: 96,
-                left: 20,
-                right: 20,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 10,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.72),
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: Colors.amberAccent),
-                  ),
-                  child: Text(
-                    engine.lastError!,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: Colors.amberAccent,
-                      fontSize: 12,
+                left: 14,
+                right: 14,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 7,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.black.withValues(alpha: 0.62),
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(
+                          color: engine.lastError != null
+                              ? Colors.amberAccent
+                              : Colors.white24,
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 8,
+                            height: 8,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: engine.lastError != null
+                                  ? Colors.amberAccent
+                                  : (engine.isReady
+                                      ? const Color(0xFF22C55E)
+                                      : AppTheme.snapYellow),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              '${engine.sessionState}  •  ${engine.lensesState}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              textDirection: TextDirection.ltr,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          GestureDetector(
+                            onTap: _toggleSnapTokenEnvironment,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 9,
+                                vertical: 3,
+                              ),
+                              decoration: BoxDecoration(
+                                color: engine.useProductionToken
+                                    ? const Color(0xFF16A34A)
+                                    : AppTheme.snapYellow,
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Text(
+                                engine.tokenMode,
+                                style: TextStyle(
+                                  color: engine.useProductionToken
+                                      ? Colors.white
+                                      : Colors.black,
+                                  fontSize: 10.5,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
+                    if (engine.lastError != null) ...[
+                      const SizedBox(height: 6),
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 8,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.black.withValues(alpha: 0.8),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
+                            color: Colors.amberAccent.withValues(alpha: 0.8),
+                          ),
+                        ),
+                        child: Text(
+                          engine.lastError!,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            color: Colors.amberAccent,
+                            fontSize: 11.5,
+                            height: 1.35,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               ),
 
