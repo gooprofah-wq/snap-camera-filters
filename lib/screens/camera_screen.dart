@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'dart:ui';
 
 import 'package:camerawesome/camerawesome_plugin.dart';
 import 'package:flutter/services.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/app_constants.dart';
@@ -569,6 +571,29 @@ class _CameraScreenState extends State<CameraScreen>
     }
   }
 
+  Future<void> _pickPhotoFromGallery() async {
+    if (_isRecordingVideo || _isCapturingPhoto || _preparingVideoAudio) return;
+    HapticFeedback.selectionClick();
+    try {
+      final picker = ImagePicker();
+      final picked = await picker.pickImage(source: ImageSource.gallery);
+      if (picked == null || !mounted) return;
+
+      await _openPreview(
+        CapturedMedia(
+          filePath: picked.path,
+          isVideo: false,
+          capturedAt: DateTime.now(),
+          isTemporary: false,
+        ),
+      );
+    } catch (_) {
+      if (mounted) {
+        _showToast('تعذر فتح معرض الصور');
+      }
+    }
+  }
+
   Future<void> _openPreview(CapturedMedia media) async {
     await Navigator.of(context).push(
       PageRouteBuilder<void>(
@@ -577,6 +602,8 @@ class _CameraScreenState extends State<CameraScreen>
         pageBuilder: (_, _, _) => PreviewScreen(
           media: media,
           storageService: widget.mediaStorageService,
+          filterEngine: widget.filterEngine,
+          soundService: widget.soundService,
         ),
         transitionsBuilder: (_, animation, _, child) {
           return FadeTransition(opacity: animation, child: child);
@@ -784,10 +811,8 @@ class _CameraScreenState extends State<CameraScreen>
                         ),
                       ),
                       const SizedBox(height: 14),
-                      CaptureButton(
-                        isRecording: _isRecordingVideo,
-                        recordingProgress: progress,
-                        isBusy: _isCapturingPhoto,
+                      _buildCaptureControlsRow(
+                        progress: progress,
                         onPhotoTap: _handleSnapPhotoCapture,
                         onVideoStart: _handleSnapVideoStart,
                         onVideoStop: _handleSnapVideoStop,
@@ -951,10 +976,8 @@ class _CameraScreenState extends State<CameraScreen>
                         ),
                       ),
                       const SizedBox(height: 14),
-                      CaptureButton(
-                        isRecording: _isRecordingVideo,
-                        recordingProgress: progress,
-                        isBusy: _isCapturingPhoto,
+                      _buildCaptureControlsRow(
+                        progress: progress,
                         onPhotoTap: () => _handleColorPhotoCapture(cameraState),
                         onVideoStart: () =>
                             _handleColorVideoStartRequest(cameraState),
@@ -974,6 +997,78 @@ class _CameraScreenState extends State<CameraScreen>
           ],
         );
       },
+    );
+  }
+
+  Widget _buildCaptureControlsRow({
+    required double progress,
+    required VoidCallback onPhotoTap,
+    required VoidCallback onVideoStart,
+    required VoidCallback onVideoStop,
+    required ValueChanged<double> onZoomDragUpdate,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 32),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          // Gallery Editor import button beside CaptureButton
+          AnimatedOpacity(
+            opacity: _isRecordingVideo ? 0.0 : 1.0,
+            duration: const Duration(milliseconds: 180),
+            child: IgnorePointer(
+              ignoring: _isRecordingVideo,
+              child: Tooltip(
+                message: 'تعديل صورة من المعرض',
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(16),
+                  child: BackdropFilter(
+                    filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+                    child: Material(
+                      color: AppTheme.glassDark,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        side: const BorderSide(
+                          color: AppTheme.glassBorder,
+                          width: 1.2,
+                        ),
+                      ),
+                      child: InkWell(
+                        onTap: _pickPhotoFromGallery,
+                        borderRadius: BorderRadius.circular(16),
+                        child: const SizedBox(
+                          width: 50,
+                          height: 50,
+                          child: Icon(
+                            Icons.photo_library_rounded,
+                            color: Colors.white,
+                            size: 24,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+
+          // Central Snapchat-style shutter & video capture button
+          CaptureButton(
+            isRecording: _isRecordingVideo,
+            recordingProgress: progress,
+            isBusy: _isCapturingPhoto,
+            onPhotoTap: onPhotoTap,
+            onVideoStart: onVideoStart,
+            onVideoStop: onVideoStop,
+            onZoomDragUpdate: onZoomDragUpdate,
+          ),
+
+          // Balanced spacer so CaptureButton stays centered
+          const SizedBox(width: 50, height: 50),
+        ],
+      ),
     );
   }
 
