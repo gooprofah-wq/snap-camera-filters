@@ -63,11 +63,17 @@ kotlin {
 }
 
 val cameraKitVersion = "1.51.0"
+val media3Version = "1.9.2"
 
 dependencies {
     implementation("com.snap.camerakit:camerakit:$cameraKitVersion")
     implementation("com.snap.camerakit:camerakit-kotlin:$cameraKitVersion")
     implementation("com.snap.camerakit:support-camerax:$cameraKitVersion")
+
+    // Media3 Transformer (aligned with video_player_android 1.9.2) for native audio/video mixing
+    implementation("androidx.media3:media3-transformer:$media3Version")
+    implementation("androidx.media3:media3-effect:$media3Version")
+    implementation("androidx.media3:media3-common:$media3Version")
 }
 
 flutter {

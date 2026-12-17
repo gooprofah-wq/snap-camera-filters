@@ -8,10 +8,13 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : FlutterActivity() {
     companion object {
         private const val DEVICE_CONTROLS_CHANNEL = "com.snapnadeen.snap_nadeen/device_controls"
+        private const val MEDIA_MIXER_CHANNEL = "com.snapnadeen.snap_nadeen/media_mixer"
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+
+        val audioVideoMixer = AudioVideoMixer(applicationContext)
 
         flutterEngine
             .platformViewsController
@@ -24,6 +27,43 @@ class MainActivity : FlutterActivity() {
                     messenger = flutterEngine.dartExecutor.binaryMessenger
                 )
             )
+
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, MEDIA_MIXER_CHANNEL)
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "mixAudioWithVideo" -> {
+                        val videoPath = call.argument<String>("videoPath") ?: ""
+                        val audioPath = call.argument<String>("audioPath") ?: ""
+                        val startMs = (call.argument<Number>("startMs") ?: 0).toLong()
+                        val videoVolume = (call.argument<Number>("videoVolume") ?: 1.0).toFloat()
+                        val musicVolume = (call.argument<Number>("musicVolume") ?: 0.8).toFloat()
+                        audioVideoMixer.mixAudioWithVideo(
+                            videoPath = videoPath,
+                            audioPath = audioPath,
+                            startMs = startMs,
+                            videoVolume = videoVolume,
+                            musicVolume = musicVolume,
+                            result = result
+                        )
+                    }
+                    "createVideoFromPhotoAndAudio" -> {
+                        val imagePath = call.argument<String>("imagePath") ?: ""
+                        val audioPath = call.argument<String>("audioPath") ?: ""
+                        val startMs = (call.argument<Number>("startMs") ?: 0).toLong()
+                        val musicVolume = (call.argument<Number>("musicVolume") ?: 0.85).toFloat()
+                        val durationMs = (call.argument<Number>("durationMs") ?: 10000).toLong()
+                        audioVideoMixer.createVideoFromPhotoAndAudio(
+                            imagePath = imagePath,
+                            audioPath = audioPath,
+                            startMs = startMs,
+                            musicVolume = musicVolume,
+                            durationMs = durationMs,
+                            result = result
+                        )
+                    }
+                    else -> result.notImplemented()
+                }
+            }
 
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, DEVICE_CONTROLS_CHANNEL)
             .setMethodCallHandler { call, result ->

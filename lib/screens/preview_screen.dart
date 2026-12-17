@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -12,10 +13,15 @@ import '../core/app_theme.dart';
 import '../models/camera_filter.dart';
 import '../models/captured_media.dart';
 import '../models/editor_overlays.dart';
+import '../models/music_track.dart';
 import '../services/filter_engine.dart';
+import '../services/media_mixer_service.dart';
 import '../services/media_storage_service.dart';
 import '../services/memories_service.dart';
+import '../services/music_service.dart';
 import '../services/sound_service.dart';
+import '../widgets/audio_mix_sheet.dart';
+import '../widgets/music_picker_sheet.dart';
 import '../widgets/photo_crop_sheet.dart';
 import '../widgets/photo_editor_toolbar.dart';
 import '../widgets/sticker_picker_sheet.dart';
@@ -35,6 +41,8 @@ class PreviewScreen extends StatefulWidget {
     this.filterEngine,
     this.soundService,
     this.memoriesService,
+    this.musicService,
+    this.mediaMixerService = const MediaMixerService(),
   });
 
   final CapturedMedia media;
@@ -42,6 +50,8 @@ class PreviewScreen extends StatefulWidget {
   final FilterEngine? filterEngine;
   final SoundService? soundService;
   final MemoriesService? memoriesService;
+  final MusicService? musicService;
+  final MediaMixerService mediaMixerService;
 
   @override
   State<PreviewScreen> createState() => _PreviewScreenState();
@@ -98,6 +108,11 @@ class _PreviewScreenState extends State<PreviewScreen> {
   Timer? _filterToastTimer;
   bool _isLoadingPostFilter = false;
 
+  // Attached Music & Live Sync Preview state (both Videos and Photos!)
+  AudioPlayer? _musicPreviewPlayer;
+  AttachedAudioConfig? _attachedAudio;
+  bool _isMuxingAudio = false;
+
   bool get _hasPhotoEdits =>
       _isCropped ||
       _strokes.isNotEmpty ||
@@ -137,6 +152,7 @@ class _PreviewScreenState extends State<PreviewScreen> {
   @override
   void dispose() {
     _filterToastTimer?.cancel();
+    _musicPreviewPlayer?.dispose();
     _videoController?.dispose();
     // Only delete camera-captured temp files; NEVER delete user Gallery imports!
     if (widget.media.isTemporary) {
@@ -146,6 +162,136 @@ class _PreviewScreenState extends State<PreviewScreen> {
       widget.storageService.deleteTempFile(path);
     }
     super.dispose();
+  }
+
+  // ---------------------------------------------------------------------------
+  // Music Picker, Live Preview Sync, & Media3 Audio/Video Muxing
+  // ---------------------------------------------------------------------------
+
+  Future<void> _openMusicPicker() async {
+    final musicService = widget.musicService;
+    if (musicService == null) return;
+    HapticFeedback.selectionClick();
+    setState(() {
+      _isDrawingMode = false;
+      _selectedOverlayId = null;
+    });
+
+    // Pause current music preview while browsing tracks.
+    await _musicPreviewPlayer?.pause();
+    if (!mounted) return;
+
+    final picked = await showModalBottomSheet<AttachedAudioConfig>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => MusicPickerSheet(musicService: musicService),
+    );
+
+    if (!mounted) return;
+    if (picked == null) {
+      // Resume existing track if user dismissed picker without changing.
+      if (_attachedAudio != null) {
+        await _musicPreviewPlayer?.resume();
+      }
+      return;
+    }
+
+    setState(() {
+      _attachedAudio = picked;
+      _isSaved = false;
+    });
+    await _startSyncedMusicPreview(picked);
+  }
+
+  Future<void> _openAudioMixSheet() async {
+    final current = _attachedAudio;
+    if (current == null) {
+      await _openMusicPicker();
+      return;
+    }
+    HapticFeedback.selectionClick();
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => AudioMixSheet(
+        config: current,
+        isVideo: widget.media.isVideo,
+        onChanged: (updated) {
+          final startChanged =
+              (updated.startSeconds - (_attachedAudio?.startSeconds ?? 0))
+                  .abs() >=
+              0.4;
+          setState(() {
+            _attachedAudio = updated;
+            _isSaved = false;
+          });
+          _applyLiveAudioVolumes(updated);
+          if (startChanged) {
+            _seekSyncedMusic(updated.startSeconds);
+          }
+        },
+        onChangeTrack: _openMusicPicker,
+        onRemoveTrack: _removeAttachedMusic,
+      ),
+    );
+  }
+
+  Future<void> _startSyncedMusicPreview(AttachedAudioConfig config) async {
+    _musicPreviewPlayer ??= AudioPlayer();
+    try {
+      await _musicPreviewPlayer!.stop();
+      await _musicPreviewPlayer!.setReleaseMode(ReleaseMode.loop);
+      await _musicPreviewPlayer!.setSource(
+        DeviceFileSource(config.localFilePath),
+      );
+      await _musicPreviewPlayer!.setVolume(config.musicVolume);
+      await _musicPreviewPlayer!.seek(
+        Duration(milliseconds: (config.startSeconds * 1000).round()),
+      );
+      await _musicPreviewPlayer!.resume();
+
+      if (widget.media.isVideo && _isVideoReady && _videoController != null) {
+        await _videoController!.seekTo(Duration.zero);
+        await _videoController!.setVolume(
+          _isMuted ? 0.0 : config.originalVideoVolume,
+        );
+        await _videoController!.play();
+      }
+    } catch (_) {
+      // Non-fatal if preview playback fails on an unusual codec.
+    }
+  }
+
+  void _applyLiveAudioVolumes(AttachedAudioConfig config) {
+    _musicPreviewPlayer?.setVolume(config.musicVolume);
+    if (widget.media.isVideo && _isVideoReady) {
+      _videoController?.setVolume(_isMuted ? 0.0 : config.originalVideoVolume);
+    }
+  }
+
+  void _seekSyncedMusic(double startSeconds) {
+    _musicPreviewPlayer?.seek(
+      Duration(milliseconds: (startSeconds * 1000).round()),
+    );
+    if (widget.media.isVideo && _isVideoReady) {
+      _videoController?.seekTo(Duration.zero);
+    }
+  }
+
+  Future<void> _removeAttachedMusic() async {
+    HapticFeedback.selectionClick();
+    await _musicPreviewPlayer?.stop();
+    if (widget.media.isVideo && _isVideoReady) {
+      await _videoController?.setVolume(_isMuted ? 0.0 : 1.0);
+    }
+    if (mounted) {
+      setState(() {
+        _attachedAudio = null;
+        _isSaved = false;
+      });
+    }
   }
 
   // ---------------------------------------------------------------------------
@@ -215,58 +361,99 @@ class _PreviewScreenState extends State<PreviewScreen> {
   // ---------------------------------------------------------------------------
 
   Future<CapturedMedia> _resolveExportMedia() async {
+    final attachedAudio = _attachedAudio;
+
+    // 1. Video export (with optional Media3 audio mixing!)
     if (widget.media.isVideo) {
-      return widget.media;
+      if (attachedAudio == null) {
+        return widget.media;
+      }
+      if (mounted) setState(() => _isMuxingAudio = true);
+      try {
+        final mixedPath = await widget.mediaMixerService.mixAudioWithVideo(
+          videoPath: widget.media.filePath,
+          audioPath: attachedAudio.localFilePath,
+          startMs: (attachedAudio.startSeconds * 1000).round(),
+          videoVolume: _isMuted ? 0.0 : attachedAudio.originalVideoVolume,
+          musicVolume: attachedAudio.musicVolume,
+        );
+        _generatedTempFiles.add(mixedPath);
+        return CapturedMedia(
+          filePath: mixedPath,
+          isVideo: true,
+          capturedAt: widget.media.capturedAt,
+          filterName: widget.media.filterName,
+        );
+      } finally {
+        if (mounted) setState(() => _isMuxingAudio = false);
+      }
     }
 
-    if (!_hasPhotoEdits) {
-      return CapturedMedia(
-        filePath: _activePhotoPath,
-        isVideo: false,
-        capturedAt: widget.media.capturedAt,
-        filterName: widget.media.filterName,
-        isTemporary: widget.media.isTemporary,
-      );
+    // 2. Flatten edited photo via RepaintBoundary (`pixelRatio: 3.0`)
+    String resolvedPhotoPath = _activePhotoPath;
+    if (_hasPhotoEdits) {
+      if (_selectedOverlayId != null) {
+        setState(() => _selectedOverlayId = null);
+        await Future<void>.delayed(const Duration(milliseconds: 30));
+      }
+      if (!mounted) return widget.media;
+
+      final boundary = _photoBoundaryKey.currentContext?.findRenderObject()
+          as RenderRepaintBoundary?;
+      if (boundary != null) {
+        final image = await boundary.toImage(pixelRatio: 3.0);
+        final byteData =
+            await image.toByteData(format: ui.ImageByteFormat.png);
+        image.dispose();
+
+        if (byteData != null) {
+          final tempDir = await getTemporaryDirectory();
+          final outPath =
+              '${tempDir.path}${Platform.pathSeparator}SNAP_EDIT_${DateTime.now().millisecondsSinceEpoch}.png';
+          await File(outPath).writeAsBytes(
+            byteData.buffer.asUint8List(),
+            flush: true,
+          );
+          _generatedTempFiles.add(outPath);
+          resolvedPhotoPath = outPath;
+        }
+      }
     }
 
-    if (_selectedOverlayId != null) {
-      setState(() => _selectedOverlayId = null);
-      await Future<void>.delayed(const Duration(milliseconds: 30));
+    // 3. If user attached music to a Photo, export it as an MP4 music video via Media3!
+    if (attachedAudio != null) {
+      if (mounted) setState(() => _isMuxingAudio = true);
+      try {
+        final clipSeconds =
+            attachedAudio.track.durationSeconds.clamp(5, 12);
+        final mp4Path =
+            await widget.mediaMixerService.createVideoFromPhotoAndAudio(
+          imagePath: resolvedPhotoPath,
+          audioPath: attachedAudio.localFilePath,
+          startMs: (attachedAudio.startSeconds * 1000).round(),
+          musicVolume: attachedAudio.musicVolume,
+          durationMs: clipSeconds * 1000,
+        );
+        _generatedTempFiles.add(mp4Path);
+        return CapturedMedia(
+          filePath: mp4Path,
+          isVideo: true,
+          capturedAt: widget.media.capturedAt,
+          filterName: widget.media.filterName,
+        );
+      } finally {
+        if (mounted) setState(() => _isMuxingAudio = false);
+      }
     }
-    if (!mounted) return widget.media;
-
-    final boundary = _photoBoundaryKey.currentContext?.findRenderObject()
-        as RenderRepaintBoundary?;
-    if (boundary == null) {
-      return CapturedMedia(
-        filePath: _activePhotoPath,
-        isVideo: false,
-        capturedAt: widget.media.capturedAt,
-        isTemporary: false,
-      );
-    }
-
-    // High-resolution export at pixelRatio 3.0 as requested.
-    final image = await boundary.toImage(pixelRatio: 3.0);
-    final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
-    image.dispose();
-
-    if (byteData == null) return widget.media;
-
-    final tempDir = await getTemporaryDirectory();
-    final outPath =
-        '${tempDir.path}${Platform.pathSeparator}SNAP_EDIT_${DateTime.now().millisecondsSinceEpoch}.png';
-    await File(outPath).writeAsBytes(
-      byteData.buffer.asUint8List(),
-      flush: true,
-    );
-    _generatedTempFiles.add(outPath);
 
     return CapturedMedia(
-      filePath: outPath,
+      filePath: resolvedPhotoPath,
       isVideo: false,
       capturedAt: widget.media.capturedAt,
       filterName: widget.media.filterName,
+      isTemporary: resolvedPhotoPath != widget.media.filePath
+          ? true
+          : widget.media.isTemporary,
     );
   }
 
@@ -290,8 +477,8 @@ class _PreviewScreenState extends State<PreviewScreen> {
           HapticFeedback.lightImpact();
         }
         _showToast(
-          widget.media.isVideo
-              ? 'تم حفظ الفيديو في الاستوديو بنجاح'
+          exportMedia.isVideo
+              ? 'تم حفظ الفيديو بالصوت في الاستوديو وذكرياتي'
               : 'تم حفظ الصورة المعدّلة بدقة عالية في الاستوديو',
         );
       }
@@ -815,14 +1002,34 @@ class _PreviewScreenState extends State<PreviewScreen> {
                       onTap: () => Navigator.of(context).pop(),
                     ),
                     if (widget.media.isVideo && _isVideoReady)
-                      _PreviewGlassButton(
-                        icon: _isMuted
-                            ? Icons.volume_off_rounded
-                            : Icons.volume_up_rounded,
-                        tooltip: _isMuted ? 'تشغيل صوت الفيديو' : 'كتم صوت الفيديو',
-                        iconColor:
-                            _isMuted ? Colors.white60 : AppTheme.snapYellow,
-                        onTap: _toggleMute,
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (widget.musicService != null) ...[
+                            _PreviewGlassButton(
+                              icon: Icons.music_note_rounded,
+                              tooltip: 'إضافة صوت أو موسيقى للفيديو',
+                              iconColor: _attachedAudio != null
+                                  ? AppTheme.snapYellow
+                                  : Colors.white,
+                              onTap: _attachedAudio != null
+                                  ? _openAudioMixSheet
+                                  : _openMusicPicker,
+                            ),
+                            const SizedBox(width: 10),
+                          ],
+                          _PreviewGlassButton(
+                            icon: _isMuted
+                                ? Icons.volume_off_rounded
+                                : Icons.volume_up_rounded,
+                            tooltip: _isMuted
+                                ? 'تشغيل صوت الفيديو'
+                                : 'كتم صوت الفيديو',
+                            iconColor:
+                                _isMuted ? Colors.white60 : AppTheme.snapYellow,
+                            onTap: _toggleMute,
+                          ),
+                        ],
                       ),
                   ],
                 ),
@@ -842,6 +1049,7 @@ class _PreviewScreenState extends State<PreviewScreen> {
                   isEraserMode: _isEraserMode,
                   hasStrokes: _strokes.isNotEmpty,
                   hasActiveFilter: _activeColorMatrix != null,
+                  hasAttachedMusic: _attachedAudio != null,
                   onAddText: () => _openTextEditor(),
                   onToggleDrawing: _toggleDrawingMode,
                   onToggleEraser: _toggleEraserMode,
@@ -849,6 +1057,9 @@ class _PreviewScreenState extends State<PreviewScreen> {
                   onOpenStickers: _openStickerPicker,
                   onOpenCropRotate: _openCropAndRotate,
                   onCycleFilter: () => _stepPostCaptureFilter(1),
+                  onOpenMusic: _attachedAudio != null
+                      ? _openAudioMixSheet
+                      : _openMusicPicker,
                 ),
               ),
             ),
@@ -1038,6 +1249,88 @@ class _PreviewScreenState extends State<PreviewScreen> {
               ),
             ),
 
+          // Attached Music Pill above Save/Share dock (tap to adjust start second & volumes)
+          if (_attachedAudio != null && !_isDrawingMode && !_isDraggingOverlay)
+            Positioned(
+              left: 20,
+              right: 20,
+              bottom: 94,
+              child: SafeArea(
+                top: false,
+                child: GestureDetector(
+                  onTap: _openAudioMixSheet,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(22),
+                    child: BackdropFilter(
+                      filter: ui.ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 9,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xB81C122B),
+                          borderRadius: BorderRadius.circular(22),
+                          border: Border.all(
+                            color: AppTheme.snapYellow.withValues(alpha: 0.65),
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.music_note_rounded,
+                              color: AppTheme.snapYellow,
+                              size: 20,
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    _attachedAudio!.track.title,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                  Text(
+                                    'البداية: ${_attachedAudio!.startSeconds.round()}ث • موسيقى ${(_attachedAudio!.musicVolume * 100).round()}%',
+                                    style: const TextStyle(
+                                      color: Colors.white70,
+                                      fontSize: 11,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const Icon(
+                              Icons.tune_rounded,
+                              color: AppTheme.snapYellow,
+                              size: 18,
+                            ),
+                            const SizedBox(width: 8),
+                            GestureDetector(
+                              onTap: _removeAttachedMusic,
+                              child: const Icon(
+                                Icons.close_rounded,
+                                color: Colors.white70,
+                                size: 19,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+
           // Bottom Save & Quick Share dock (fades out while dragging to trash)
           Positioned(
             left: 0,
@@ -1087,9 +1380,11 @@ class _PreviewScreenState extends State<PreviewScreen> {
                                       size: 24,
                                     ),
                               label: Text(
-                                _isSaved ? 'تم الحفظ' : 'حفظ في الاستوديو',
+                                _isMuxingAudio
+                                    ? 'جاري دمج الصوت...'
+                                    : (_isSaved ? 'تم الحفظ' : 'حفظ في الاستوديو'),
                                 style: const TextStyle(
-                                  fontSize: 16,
+                                  fontSize: 15.5,
                                   fontWeight: FontWeight.w800,
                                 ),
                               ),

@@ -13,6 +13,7 @@ class PhotoEditorToolbar extends StatelessWidget {
     required this.isEraserMode,
     required this.hasStrokes,
     required this.hasActiveFilter,
+    required this.hasAttachedMusic,
     required this.onAddText,
     required this.onToggleDrawing,
     required this.onToggleEraser,
@@ -20,12 +21,14 @@ class PhotoEditorToolbar extends StatelessWidget {
     required this.onOpenStickers,
     required this.onOpenCropRotate,
     required this.onCycleFilter,
+    required this.onOpenMusic,
   });
 
   final bool isDrawingMode;
   final bool isEraserMode;
   final bool hasStrokes;
   final bool hasActiveFilter;
+  final bool hasAttachedMusic;
   final VoidCallback onAddText;
   final VoidCallback onToggleDrawing;
   final VoidCallback onToggleEraser;
@@ -33,6 +36,7 @@ class PhotoEditorToolbar extends StatelessWidget {
   final VoidCallback onOpenStickers;
   final VoidCallback onOpenCropRotate;
   final VoidCallback onCycleFilter;
+  final VoidCallback onOpenMusic;
 
   @override
   Widget build(BuildContext context) {
@@ -109,6 +113,15 @@ class PhotoEditorToolbar extends StatelessWidget {
                 tooltip: 'تبديل الفلتر (أو اسحب يميناً/يساراً)',
                 isActive: hasActiveFilter,
                 onTap: onCycleFilter,
+              ),
+              const SizedBox(height: 8),
+
+              // 6. Add Music / Audio Track
+              _ToolIconButton(
+                icon: Icons.music_note_rounded,
+                tooltip: 'إضافة صوت أو موسيقى',
+                isActive: hasAttachedMusic,
+                onTap: onOpenMusic,
               ),
             ],
           ),

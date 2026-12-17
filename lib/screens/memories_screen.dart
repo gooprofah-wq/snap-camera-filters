@@ -8,6 +8,7 @@ import '../models/captured_media.dart';
 import '../services/filter_engine.dart';
 import '../services/media_storage_service.dart';
 import '../services/memories_service.dart';
+import '../services/music_service.dart';
 import '../services/sound_service.dart';
 import 'preview_screen.dart';
 
@@ -20,12 +21,14 @@ class MemoriesScreen extends StatefulWidget {
     required this.storageService,
     required this.filterEngine,
     required this.soundService,
+    required this.musicService,
   });
 
   final MemoriesService memoriesService;
   final MediaStorageService storageService;
   final FilterEngine filterEngine;
   final SoundService soundService;
+  final MusicService musicService;
 
   @override
   State<MemoriesScreen> createState() => _MemoriesScreenState();
@@ -53,6 +56,7 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
           filterEngine: widget.filterEngine,
           soundService: widget.soundService,
           memoriesService: widget.memoriesService,
+          musicService: widget.musicService,
         ),
       ),
     );

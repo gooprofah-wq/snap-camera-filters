@@ -1,0 +1,141 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-17T15:00:00Z",
+  "sounds": [
+    {
+      "id": "beat_energy_pulse",
+      "title": "نبض حماسي",
+      "artist": "مكتبة سناب نادين",
+      "category": "حماسي",
+      "durationSeconds": 10,
+      "sizeKb": 157,
+      "url": "sounds/beat_energy_pulse.mp3"
+    },
+    {
+      "id": "beat_summer_bounce",
+      "title": "إيقاع صيفي",
+      "artist": "مكتبة سناب نادين",
+      "category": "حماسي",
+      "durationSeconds": 10,
+      "sizeKb": 157,
+      "url": "sounds/beat_summer_bounce.mp3"
+    },
+    {
+      "id": "beat_trap_vibes",
+      "title": "تراب حديث",
+      "artist": "مكتبة سناب نادين",
+      "category": "حماسي",
+      "durationSeconds": 10,
+      "sizeKb": 157,
+      "url": "sounds/beat_trap_vibes.mp3"
+    },
+    {
+      "id": "beat_oriental_groove",
+      "title": "إيقاع شرقي",
+      "artist": "مكتبة سناب نادين",
+      "category": "حماسي",
+      "durationSeconds": 10,
+      "sizeKb": 157,
+      "url": "sounds/beat_oriental_groove.mp3"
+    },
+    {
+      "id": "chill_lofi_rain",
+      "title": "لو فاي هادئ",
+      "artist": "مكتبة سناب نادين",
+      "category": "هادئ",
+      "durationSeconds": 12,
+      "sizeKb": 188,
+      "url": "sounds/chill_lofi_rain.mp3"
+    },
+    {
+      "id": "chill_sunset_piano",
+      "title": "بيانو الغروب",
+      "artist": "مكتبة سناب نادين",
+      "category": "هادئ",
+      "durationSeconds": 12,
+      "sizeKb": 188,
+      "url": "sounds/chill_sunset_piano.mp3"
+    },
+    {
+      "id": "chill_midnight_pad",
+      "title": "سكون الليل",
+      "artist": "مكتبة سناب نادين",
+      "category": "هادئ",
+      "durationSeconds": 12,
+      "sizeKb": 188,
+      "url": "sounds/chill_midnight_pad.mp3"
+    },
+    {
+      "id": "chill_acoustic_breeze",
+      "title": "نسيم هادئ",
+      "artist": "مكتبة سناب نادين",
+      "category": "هادئ",
+      "durationSeconds": 12,
+      "sizeKb": 188,
+      "url": "sounds/chill_acoustic_breeze.mp3"
+    },
+    {
+      "id": "cine_epic_riser",
+      "title": "تصاعد سينمائي",
+      "artist": "مكتبة سناب نادين",
+      "category": "سينمائي",
+      "durationSeconds": 8,
+      "sizeKb": 126,
+      "url": "sounds/cine_epic_riser.mp3"
+    },
+    {
+      "id": "cine_deep_boom",
+      "title": "ضربة سينمائية",
+      "artist": "مكتبة سناب نادين",
+      "category": "سينمائي",
+      "durationSeconds": 6,
+      "sizeKb": 94,
+      "url": "sounds/cine_deep_boom.mp3"
+    },
+    {
+      "id": "cine_magic_sparkle",
+      "title": "بريق سحري",
+      "artist": "مكتبة سناب نادين",
+      "category": "سينمائي",
+      "durationSeconds": 7,
+      "sizeKb": 110,
+      "url": "sounds/cine_magic_sparkle.mp3"
+    },
+    {
+      "id": "cine_heroic_brass",
+      "title": "لحظة بطولية",
+      "artist": "مكتبة سناب نادين",
+      "category": "سينمائي",
+      "durationSeconds": 10,
+      "sizeKb": 157,
+      "url": "sounds/cine_heroic_brass.mp3"
+    },
+    {
+      "id": "trend_pop_transition",
+      "title": "انتقال ترند",
+      "artist": "مكتبة سناب نادين",
+      "category": "ترند",
+      "durationSeconds": 6,
+      "sizeKb": 94,
+      "url": "sounds/trend_pop_transition.mp3"
+    },
+    {
+      "id": "trend_happy_whistle",
+      "title": "نغمة مرحة",
+      "artist": "مكتبة سناب نادين",
+      "category": "ترند",
+      "durationSeconds": 8,
+      "sizeKb": 126,
+      "url": "sounds/trend_happy_whistle.mp3"
+    },
+    {
+      "id": "trend_neon_drop",
+      "title": "دروب نيون",
+      "artist": "مكتبة سناب نادين",
+      "category": "ترند",
+      "durationSeconds": 8,
+      "sizeKb": 126,
+      "url": "sounds/trend_neon_drop.mp3"
+    }
+  ]
+}

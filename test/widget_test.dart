@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:snap_nadeen/core/filter_presets.dart';
 import 'package:snap_nadeen/models/camera_filter.dart';
+import 'package:snap_nadeen/models/music_track.dart';
 
 void main() {
   test('built-in offline presets include Original + 6 color/lighting filters', () {
@@ -78,5 +79,33 @@ void main() {
       expect(payload['id'], id);
       expect((payload['matrix'] as List<dynamic>).length, 20);
     }
+  });
+
+  test('GitHub sounds.json catalog contains 15 valid MP3 tracks and parses Deezer tracks', () {
+    final soundsFile = File('sounds.json');
+    expect(soundsFile.existsSync(), isTrue);
+
+    final decoded = jsonDecode(soundsFile.readAsStringSync()) as Map<String, dynamic>;
+    final sounds = decoded['sounds'] as List<dynamic>;
+    expect(sounds.length, 15);
+
+    for (final raw in sounds) {
+      final entry = raw as Map<String, dynamic>;
+      final id = entry['id'] as String;
+      final mp3File = File('sounds/$id.mp3');
+      expect(mp3File.existsSync(), isTrue, reason: 'Missing sounds/$id.mp3');
+      expect(mp3File.lengthSync(), greaterThan(10000));
+    }
+
+    final deezerTrack = MusicTrack.fromDeezerJson({
+      'id': 98765,
+      'title_short': 'Sample Track',
+      'artist': {'name': 'Sample Artist'},
+      'album': {'cover_medium': 'https://cdn-images.dzcdn.net/cover.jpg'},
+      'preview': 'https://cdnt-preview.dzcdn.net/sample.mp3',
+    });
+    expect(deezerTrack.source, MusicSource.deezerSearch);
+    expect(deezerTrack.durationSeconds, 30);
+    expect(deezerTrack.remoteUrl, 'https://cdnt-preview.dzcdn.net/sample.mp3');
   });
 }

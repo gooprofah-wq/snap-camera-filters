@@ -8,6 +8,7 @@ import 'services/device_control_service.dart';
 import 'services/filter_service.dart';
 import 'services/media_storage_service.dart';
 import 'services/memories_service.dart';
+import 'services/music_service.dart';
 import 'services/permission_service.dart';
 import 'services/snap_camera_kit_engine.dart';
 import 'services/sound_service.dart';
@@ -33,6 +34,7 @@ Future<void> main() async {
   final filterService = FilterService();
   final soundService = SoundService();
   final memoriesService = MemoriesService();
+  final musicService = MusicService();
   await Future.wait([
     filterService.initialize(),
     soundService.initialize(),
@@ -47,6 +49,7 @@ Future<void> main() async {
       snapCameraKitEngine: snapCameraKitEngine,
       soundService: soundService,
       memoriesService: memoriesService,
+      musicService: musicService,
       deviceControlService: const DeviceControlService(),
       permissionService: const PermissionService(),
       mediaStorageService: const MediaStorageService(),
@@ -61,6 +64,7 @@ class SnapNadeenApp extends StatelessWidget {
     required this.snapCameraKitEngine,
     required this.soundService,
     required this.memoriesService,
+    required this.musicService,
     required this.deviceControlService,
     required this.permissionService,
     required this.mediaStorageService,
@@ -70,6 +74,7 @@ class SnapNadeenApp extends StatelessWidget {
   final SnapCameraKitEngine snapCameraKitEngine;
   final SoundService soundService;
   final MemoriesService memoriesService;
+  final MusicService musicService;
   final DeviceControlService deviceControlService;
   final PermissionService permissionService;
   final MediaStorageService mediaStorageService;
@@ -91,6 +96,7 @@ class SnapNadeenApp extends StatelessWidget {
         snapCameraKitEngine: snapCameraKitEngine,
         soundService: soundService,
         memoriesService: memoriesService,
+        musicService: musicService,
         deviceControlService: deviceControlService,
         permissionService: permissionService,
         mediaStorageService: mediaStorageService,

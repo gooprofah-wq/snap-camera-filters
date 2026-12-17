@@ -14,6 +14,7 @@ import '../services/device_control_service.dart';
 import '../services/filter_engine.dart';
 import '../services/media_storage_service.dart';
 import '../services/memories_service.dart';
+import '../services/music_service.dart';
 import '../services/permission_service.dart';
 import '../services/snap_camera_kit_engine.dart';
 import '../services/sound_service.dart';
@@ -38,6 +39,7 @@ class CameraScreen extends StatefulWidget {
     required this.snapCameraKitEngine,
     required this.soundService,
     required this.memoriesService,
+    required this.musicService,
     required this.deviceControlService,
     required this.permissionService,
     required this.mediaStorageService,
@@ -47,6 +49,7 @@ class CameraScreen extends StatefulWidget {
   final SnapCameraKitEngine snapCameraKitEngine;
   final SoundService soundService;
   final MemoriesService memoriesService;
+  final MusicService musicService;
   final DeviceControlService deviceControlService;
   final PermissionService permissionService;
   final MediaStorageService mediaStorageService;
@@ -618,6 +621,7 @@ class _CameraScreenState extends State<CameraScreen>
           storageService: widget.mediaStorageService,
           filterEngine: widget.filterEngine,
           soundService: widget.soundService,
+          musicService: widget.musicService,
         ),
       ),
     );
@@ -639,6 +643,7 @@ class _CameraScreenState extends State<CameraScreen>
           filterEngine: widget.filterEngine,
           soundService: widget.soundService,
           memoriesService: widget.memoriesService,
+          musicService: widget.musicService,
         ),
         transitionsBuilder: (_, animation, _, child) {
           return FadeTransition(opacity: animation, child: child);
